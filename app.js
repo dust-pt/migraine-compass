@@ -399,7 +399,8 @@ const screens = {
         <p class="label">${L('Logged alongside')}</p><div class="val" contenteditable="${ed}" data-k="alongside">${esc(s.alongside)}</div>
         <p class="label">${L('Questions for the doctor')}</p><div class="val q" contenteditable="true" data-k="questions" data-ph="${L('Add your own before sending…')}">${esc(s.questions)}</div>
       </div>
-      <div class="footer"><button class="btn soft" data-a="ai" ${s.ai || s.loading ? 'disabled' : ''}>${L(s.loading ? 'Improving…' : s.ai ? 'Improved with AI ✓' : 'Improve with AI')}</button>
+      ${s.aiFail ? `<p class="warn" role="status" style="margin:0 0 8px">${L(s.aiFail === 'busy' ? 'The AI service is busy right now. Your automatic text is kept; try again in a minute.' : 'The AI did not answer. Your automatic text is kept; try again later.')}</p>` : ''}
+      <div class="footer"><button class="btn soft" data-a="ai" ${s.ai || s.loading ? 'disabled' : ''}>${L(s.loading ? 'Improving…' : s.ai ? 'Improved with AI ✓' : s.aiFail ? 'Try AI again' : 'Improve with AI')}</button>
         <button class="btn outline" data-a="edit">${L(S.editing ? 'Done editing' : 'Edit text')}</button>
         <button class="btn" data-a="email">${L('Send by email')}</button></div>
     </div>${nav('doctor')}`;
@@ -476,18 +477,18 @@ function step(n, title, sub, body, next, back, cta = 'Next') {
 
 // ---------- AI draft (Cloudflare function → Gemini) ----------
 async function draftWithAI(st) {
-  S.sum.loading = true; S.editing = false; render();
-  let ok = false;
+  S.sum.loading = true; S.sum.aiFail = null; S.editing = false; render();
+  let ok = false, fail = 'error';
   try {
     const r = await fetch('/api/summary', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stats: st, lang: LANG }), signal: AbortSignal.timeout(25000) });
-    if (!r.ok) throw new Error(r.status);
+      body: JSON.stringify({ stats: st, lang: LANG }), signal: AbortSignal.timeout(40000) });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); if ([429, 503].includes(e.status) || r.status === 429) fail = 'busy'; throw new Error(r.status); }
     const j = await r.json();
     if (!j.sections || S.editing || !S.sum) throw new Error('skip');
     Object.assign(S.sum, { frequency: j.sections.frequency || S.sum.frequency, intensity: j.sections.intensity || S.sum.intensity,
       alongside: j.sections.alongside || S.sum.alongside, ai: true }); ok = true;
   } catch { /* keep the automatic text */ }
-  if (S.sum) S.sum.loading = false;
+  if (S.sum) { S.sum.loading = false; S.sum.aiFail = ok ? null : fail; }
   if (!ok) toast(L('AI is unavailable right now. Kept the automatic text.'));
   if (S.screen === 'doctor') render();
 }

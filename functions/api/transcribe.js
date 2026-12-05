@@ -4,7 +4,6 @@
 // The request body for Gemini is built by string concatenation so the large audio string is never parsed
 // (the free plan allows very little CPU time per request).
 
-const MODEL_DEFAULT = 'gemini-flash-lite-latest';
 const MAX_B64 = 4_000_000; // about 3 MB of audio, several minutes at the bitrate the page uses
 const MIMES = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/wav', 'audio/aac'];
 const hits = new Map();
@@ -42,20 +41,8 @@ export async function onRequestPost({ request, env }) {
   const body = '{"contents":[{"parts":[{"text":' + JSON.stringify(PROMPTS[kind]) + '},{"inline_data":{"mime_type":"' + mime +
     '","data":"' + b64 + '"}}]}],"generationConfig":{"temperature":0,"maxOutputTokens":2000}}';
 
-  const model = env.GEMINI_MODEL || MODEL_DEFAULT;
-  let r;
-  try {
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body,
-      signal: AbortSignal.timeout(60000)
-    });
-  } catch { return json({ error: 'timeout' }, 504); }
-  if (!r.ok) {
-    let detail = '';
-    try { detail = (await r.json())?.error?.message || ''; } catch { /* ignore */ }
-    return json({ error: 'upstream', status: r.status, detail: detail.slice(0, 200) }, 502);
-  }
-  const data = await r.json();
+  const { data, last } = await callGemini(env, apiKey, body, 60000);
+  if (!data) return json({ error: 'upstream', status: last.status, detail: last.detail }, 502);
   const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim();
   if (!text) return json({ error: 'empty' }, 502);
   return json({ text: text.slice(0, 4000) });
@@ -63,3 +50,32 @@ export async function onRequestPost({ request, env }) {
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+// Gemini can answer 503 ("high demand") or 429 for a while: try again once, then fall back to other free models.
+const FALLBACKS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
+async function callGemini(env, apiKey, body, timeoutMs) {
+  const models = [...new Set([env.GEMINI_MODEL, ...FALLBACKS].filter(Boolean))];
+  let last = { status: 0, detail: '' };
+  const t0 = Date.now();
+  for (const [i, model] of models.entries()) {
+    for (let attempt = 0; attempt < (i === 0 ? 2 : 1); attempt++) {
+      const left = timeoutMs - (Date.now() - t0);
+      if (left < 3000) return { last };
+      let r;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body,
+          signal: AbortSignal.timeout(left)
+        });
+      } catch { last = { status: 504, detail: 'timeout' }; continue; }
+      if (r.ok) return { data: await r.json(), model };
+      let detail = '';
+      try { detail = (await r.json())?.error?.message || ''; } catch { /* ignore */ }
+      last = { status: r.status, detail: detail.slice(0, 200) };
+      if (![429, 500, 503, 404].includes(r.status)) return { last };
+      if (r.status === 404) break; // model not available: next one
+      if (attempt === 0 && i === 0) await new Promise(res => setTimeout(res, 1500));
+    }
+  }
+  return { last };
+}
