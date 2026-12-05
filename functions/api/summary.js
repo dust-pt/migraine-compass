@@ -42,8 +42,8 @@ export async function onRequestPost({ request, env }) {
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
-// Gemini can answer 503 ("high demand") or 429 for a while: try again once, then fall back to other free models.
-const FALLBACKS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
+// Gemini can answer 503 ("high demand") or 429 for a while: try again once, then fall back to other models (stable model first).
+const FALLBACKS = ['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-flash-latest'];
 async function callGemini(env, apiKey, body, timeoutMs) {
   const models = [...new Set([env.GEMINI_MODEL, ...FALLBACKS].filter(Boolean))];
   let last = { status: 0, detail: '' };
