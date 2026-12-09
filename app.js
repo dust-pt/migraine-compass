@@ -84,7 +84,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---------- State ----------
 const blankDraft = () => ({ started: 'Now', date: new Date(Date.now() - 2 * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), time: '12:00', intensity: 7, ongoing: 'Yes', durValue: 4, unit: 'hours', routine: [], food: [], feelings: [],
   medication: null, helped: [], note: '', auto: null });
-const S = { screen: 'home', draft: blankDraft(), period: '6m', sum: null, editing: false, month: null, end: null, openMig: null, lastOpen: false, editG: null };
+const S = { screen: (() => { try { const r = sessionStorage.getItem('mc.reopen'); sessionStorage.removeItem('mc.reopen'); return r === 'settings' ? 'settings' : 'home'; } catch { return 'home'; } })(), draft: blankDraft(), period: '6m', sum: null, editing: false, month: null, end: null, openMig: null, lastOpen: false, editG: null };
 
 // ---------- Helpers ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -428,6 +428,10 @@ const screens = {
     const s = settings();
     return `<div class="screen"><div class="stephead"><button class="back" data-a="go" data-v="home">${L('‹ Back')}</button></div>
       <h1>${L('Settings')}</h1>
+      <div class="card"><p class="label">${L('Language')}</p>
+        <p class="muted small" style="margin-bottom:10px">${L('The app follows the phone language unless you choose one here.')}</p>
+        <div class="chips">${[['auto', 'Follow phone'], ['pt', 'Português'], ['en', 'English']].map(([k, l]) =>
+          `<button class="chip" data-a="lang" data-v="${k}" aria-pressed="${LANG_PREF === k}" ${k !== 'auto' ? `lang="${k}"` : ''}>${k === 'auto' ? L(l) : l}</button>`).join('')}</div></div>
       <div class="card"><p class="label">${L('Night mode')}</p>
         <p class="muted small" style="margin-bottom:10px">${L('Darker, softer colours for light sensitivity.')}</p>
         <div class="chips">${[['auto', 'Follow phone'], ['dark', 'On'], ['light', 'Off']].map(([k, l]) =>
@@ -655,6 +659,7 @@ document.addEventListener('click', e => {
       (s.questions.trim() ? `\n\n${L('Questions for the doctor')}:\n${s.questions.trim()}` : '');
     location.href = `mailto:?subject=${encodeURIComponent(L('Migraine summary'))}&body=${encodeURIComponent(body)}`; return;
   }
+  if (a === 'lang') { try { localStorage.setItem('mc.lang', v); } catch { /* ignore */ } try { sessionStorage.setItem('mc.reopen', 'settings'); } catch { /* ignore */ } location.reload(); return; }
   if (a === 'demo') { const rest = read('mc.logs', []).filter(l => !l.demo); saveLogs([...rest, ...demoLogs()]); toast(L('Sample data loaded')); return; }
   if (a === 'clear') { if (confirm(L('Delete all migraine entries on this device?'))) { saveLogs([]); saveSettings({ pcode: null, invite: 'new' }); toast(L('All entries deleted')); render(); } return; }
 });
