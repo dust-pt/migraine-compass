@@ -238,7 +238,9 @@ function monthDetail(key) {
 
 // Invite people to the evaluation form once they have logged 3 migraines of their own (sample data does not count)
 // The evaluation form card stays on Home until the form is sent: the form's confirmation page links back with ?inquerito=feito
-const showInvite = () => settings().invite !== 'done';
+// The evaluation form only makes sense after the person has logged at least one migraine of their own (sample data does not count).
+const hasOwnLog = () => read('mc.logs', []).some(l => !l.demo);
+const showInvite = () => settings().invite !== 'done' && hasOwnLog();
 // Share the app: the phone's own share sheet when there is one, otherwise a few direct links
 const shareText = () => L('I use Migraine Compass to log my migraines. Try it:');
 function shareSheet() {
@@ -438,7 +440,9 @@ const screens = {
           `<button class="chip" data-a="theme" data-v="${k}" aria-pressed="${s.theme === k}">${L(l)}</button>`).join('')}</div></div>
       <div class="card"><p class="label">${L('Feedback')}</p>
         <p class="muted small" style="margin-bottom:10px">${L('Have a suggestion or found a problem? Tell the team in a short, anonymous form.')}</p>
-        <a class="btn outline" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the evaluation form')}</a>
+        ${hasOwnLog() ? `<a class="btn outline" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the evaluation form')}</a>`
+          : `<button class="btn outline" style="width:100%;margin-bottom:6px" disabled>${L('Answer the evaluation form')}</button>
+             <p class="note" style="margin:0 0 10px">${L('Log at least one migraine first, so you can tell us how it went.')}</p>`}
         ${s.pcode ? `<p class="note" style="margin:-4px 0 10px">${L('Participant code on this phone:')} <b>${esc(s.pcode)}</b></p>` : ''}
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${FEEDBACK_FORM}" target="_blank" rel="noopener">${L('Send a suggestion')}</a>
         <p class="note">${L('Suggestions go to a Google form. Please do not write your name or personal health details.')}</p></div>
