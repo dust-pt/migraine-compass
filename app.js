@@ -554,7 +554,12 @@ document.addEventListener('click', e => {
   }
   if (a === 'lastToggle') { S.lastOpen = !S.lastOpen; return render(); }
   if (a === 'mig') { S.openMig = S.openMig === v ? null : v; document.getElementById('monthBack').innerHTML = monthDetail(S.month); return; }
-  if (a === 'monthBack') { S.month = null; document.getElementById('monthFlip').classList.remove('flipped'); return; }
+  if (a === 'monthBack') {
+    S.month = null; document.getElementById('monthFlip').classList.remove('flipped');
+    // once the back has turned away (half of the 0.6 s rotation), empty it so its height no longer stretches the chart card
+    setTimeout(() => { const b = document.getElementById('monthBack'); if (b && !S.month) b.innerHTML = ''; }, 300);
+    return;
+  }
   if (a === 'quickStart') { // one tap at the start of an attack: only the time is saved, nothing to read or answer now
     const all = read('mc.logs', []);
     all.push({ id: 'l' + Date.now(), start: localISO(new Date()), quick: true, ongoing: 'Yes', intensity: null, routine: [], food: [], feelings: [], helped: [] });
