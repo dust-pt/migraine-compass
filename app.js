@@ -377,7 +377,7 @@ const screens = {
       <div class="flip${S.month ? ' flipped' : ''}" id="monthFlip"><div class="flip-inner">
         <div class="card face face-front"><div class="dhead"><p class="label" style="margin:0">${L('Migraines per month')}</p>
           <button class="textlink small" style="margin:0" data-a="month" data-v="${latestMonth(all)}">${L('See durations ›')}</button></div><div class="bars" style="margin-top:10px">${months.map(m =>
-          `<button class="col ${m.n ? '' : 'zero'}" data-a="month" data-v="${m.key}" aria-label="${esc(m.label)}: ${m.n}"><i style="height:${Math.round(m.n / max * 70)}%"></i><span>${m.label}</span></button>`).join('')}</div>
+          `<button class="col ${m.n ? '' : 'zero'}" data-a="month" data-v="${m.key}" aria-label="${esc(m.label)}: ${m.n}"><b class="cnt" aria-hidden="true">${m.n}</b><i style="height:${Math.round(m.n / max * 60)}%"></i><span>${m.label}</span></button>`).join('')}</div>
           <p class="note">${L('Tap a bar to see how long each migraine lasted.')}</p></div>
         <div class="card face face-back" id="monthBack">${S.month ? monthDetail(S.month) : ''}</div>
       </div></div>
