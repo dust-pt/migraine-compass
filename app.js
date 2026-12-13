@@ -290,8 +290,8 @@ const screens = {
         <p>${esc(TX.since(new Date(l.start).toLocaleString(LOC, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ''), fmtDur(elapsedH(l)).replace(' ', '\u00a0')))}</p>
         ${l.quick ? `<p class="note" style="margin:6px 0 0">${L('When you feel better, tap “It ended” to fill in the rest.')}</p>` : ''}</div>
         <button class="btn small-btn" data-a="endStart" data-v="${l.id}">${L('It ended')}</button></div>`).join('')}
-      <button class="hero" data-a="start"><b>${L('Log a migraine')}</b><span>${L('Three quick steps: when and routine, food and feelings, what helped.')}</span><small class="privacy">${L('Your entries are not saved in the cloud.')}</small><i>${L('Start ›')}</i></button>
-      ${all.some(l => l.ongoing === 'Yes') ? '' : `<button class="textlink quick" data-a="quickStart">${L('Starting now? Save only the time and rest — fill in the rest later')}</button>`}
+      ${all.some(l => l.ongoing === 'Yes') ? '' /* one migraine at a time: a new one can be logged once this one has ended */ : `<button class="hero" data-a="start"><b>${L('Log a migraine')}</b><span>${L('Three quick steps: when and routine, food and feelings, what helped.')}</span><small class="privacy">${L('Your entries are not saved in the cloud.')}</small><i>${L('Start ›')}</i></button>
+      <button class="textlink quick" data-a="quickStart">${L('Starting now? Save only the time and rest — fill in the rest later')}</button>`}
       ${showInvite() ? `<div class="card invite"><p class="label">${L('Help us improve the app')}</p>
         <p style="margin-bottom:10px">${L('Would you answer a short form about the app? It takes about 5 minutes and is anonymous.')}</p>
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the form')}</a>
@@ -549,6 +549,7 @@ document.addEventListener('click', e => {
     if (S.screen === 'log1' && v === 'log3' && durTooLong(D)) { toast(TX.tooLong(fmtDur(maxDurH(D)))); return render(); }
     return go(v);
   }
+  if ((a === 'start' || a === 'quickStart') && read('mc.logs', []).some(l => l.ongoing === 'Yes')) { toast(L('Tap “It ended” first, then you can log a new migraine.')); return go('home'); }
   if (a === 'start') { S.draft = blankDraft(); return go('log1'); }
   if (a === 'intensity') { D.intensity = +v; return render(); }
   if (a === 'period') { S.period = v; return render(); }
