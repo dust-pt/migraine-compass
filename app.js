@@ -337,7 +337,9 @@ const screens = {
     const d = S.draft;
     return step(2, 'Food, drink and feelings', 'Select what applies. Everything is optional.', `
       ${optCard('food', d.food)}
-      ${optCard('feelings', d.feelings)}`, 'log4', 'log1');
+      ${optCard('feelings', d.feelings)}
+      ${d.ongoing === 'Yes' ? `<p class="note" style="margin-top:4px">${L('What you took and what helped can be added when it ends: tap “It ended” on Home.')}</p>` : ''}`,
+      d.ongoing === 'Yes' ? 'save' : 'log4', 'log1', d.ongoing === 'Yes' ? 'Save migraine' : 'Next');
   },
 
   log4() {
@@ -346,7 +348,7 @@ const screens = {
       <div class="card"><p class="label">${L('Medication taken')}</p>${chips('medication', OPT.medication, d.medication)}</div>
       <div class="card"><p class="label">${L('What helped')}</p>${chips('helped', OPT.helped, d.helped)}</div>
       <div class="card"><p class="label">${L('Note (optional)')}</p>
-        <textarea id="note" placeholder="${L('Tap to write anything else worth remembering…')}">${esc(d.note)}</textarea></div>`, 'save', 'log3', 'Save migraine');
+        <textarea id="note" placeholder="${L('Tap to write anything else worth remembering…')}">${esc(d.note)}</textarea></div>`, 'save', d.finishOnly ? 'home' : 'log3', 'Save migraine');
   },
 
   saved() {
@@ -475,10 +477,12 @@ function optCard(g, sel) {
 
 function step(n, title, sub, body, next, back, cta = 'Next') {
   title = L(title); sub = L(sub); cta = L(cta);
+  // while the migraine is still going on, "What happened after?" is left for when it ends: 2 steps instead of 3
+  const total = S.draft && S.draft.ongoing === 'Yes' ? 2 : 3;
   return `<div class="screen">
-    <div class="stephead"><button class="back" data-a="go" data-v="${back}">${L('‹ Back')}</button><span class="progress">${TX.stepOf(n, 3)}</span>
+    <div class="stephead"><button class="back" data-a="go" data-v="${back}">${L('‹ Back')}</button><span class="progress">${TX.stepOf(n, total)}</span>
       <button class="back skiptop" data-a="${next === 'save' ? 'save' : 'go'}" data-v="${next}">${L('Skip ›')}</button></div>
-    <div class="segs">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="segs">${[1, 2, 3].slice(0, total).map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
     <h1>${esc(title)}</h1><p class="sub">${esc(sub)}</p>${body}
     <div class="footer"><button class="btn" data-a="${next === 'save' ? 'save' : 'go'}" data-v="${next}">${cta}</button></div></div>`;
 }
@@ -583,6 +587,12 @@ document.addEventListener('click', e => {
       S.draft = Object.assign(blankDraft(), { started: 'Another day', date: dayISO(st), time: localISO(st).slice(11, 16), ongoing: 'No', durValue, unit, completeId: l.id });
       toast(L('Saved. Now, if you can, complete the details.')); return go('log1');
     }
+    if (l) { // it has ended: now ask what was taken and what helped (step 3), keeping everything already logged
+      const st = new Date(l.start), [durValue, unit] = toValUnit(l.durationH);
+      const { id, start, ...prev } = l;
+      S.draft = Object.assign(blankDraft(), prev, { started: 'Another day', date: dayISO(st), time: localISO(st).slice(11, 16), ongoing: 'No', durValue, unit, completeId: l.id, finishOnly: true });
+      toast(L('Saved. If you can, add what you took and what helped.')); return go('log4');
+    }
     toast(L('Saved. Take care of yourself.')); return go('home');
   }
   if (a === 'chip') {
@@ -613,7 +623,7 @@ document.addEventListener('click', e => {
     const all = read('mc.logs', []);
     const { durValue, unit, ...entry } = rest;
     if (entry.ongoing === 'No') entry.durationH = Math.round(Math.min(toHours(+durValue || 1, unit), maxDurH(D)) * 100) / 100;
-    const { date, time, completeId, ...clean } = entry;
+    const { date, time, completeId, finishOnly, ...clean } = entry;
     const rec = Object.assign({ id: completeId || 'l' + Date.now(), start: startFrom(started, date, time) }, clean);
     const at = completeId ? all.findIndex(x => x.id === completeId) : -1;
     if (at >= 0) all[at] = rec; else all.push(rec);
