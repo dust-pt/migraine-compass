@@ -21,6 +21,19 @@
   dt{color:var(--primary);font-weight:700;text-transform:uppercase;font-size:.72em;letter-spacing:.1em;padding-top:.3em}
   dd{margin:0;color:var(--muted)}
   dd b,dd i{color:var(--ink);font-weight:600}
+  .views{display:flex;gap:6px;margin-bottom:2.2vh;flex-wrap:wrap}
+  .views button{font:inherit;font-size:clamp(10px,.8vw,13px);background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .views button[aria-pressed="true"]{background:var(--primary);color:#0F1A1B;border-color:var(--primary);font-weight:600}
+  .view{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view{animation:none}}
+  dd.quote{color:var(--ink);font-style:italic}
+  dd.quote small{display:block;font-style:normal;color:var(--muted);font-size:.8em;margin-top:.2em}
+  ol.take{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:1.6vh;font-size:clamp(12px,1.05vw,19px);line-height:1.35;color:var(--muted)}
+  ol.take li{counter-increment:t;display:grid;grid-template-columns:auto 1fr;column-gap:.8em}
+  ol.take li::before{content:counter(t);grid-row:span 3;font-size:2em;font-weight:700;color:var(--primary);line-height:1}
+  ol.take b{color:var(--ink);font-weight:600;display:block}
+  ol.take em{display:block;font-style:normal;color:var(--primary);margin-top:.3em}
   footer{position:fixed;left:0;right:0;bottom:0;text-align:center;padding:1.1vh 0 1.4vh;font-size:clamp(11px,.95vw,16px);color:var(--muted);border-top:1px solid var(--line);background:var(--bg)}
   footer b{color:var(--ink);font-weight:600}
   .phone{position:relative;border-radius:46px;padding:12px;background:#000;box-shadow:0 0 0 2px #333,0 30px 80px rgba(0,0,0,.6)}
@@ -41,6 +54,10 @@
 <body>
 <main>
   <section class="left">
+    <nav class="views" aria-label="Presentation parts">
+      <button data-view="0" aria-pressed="true">1 · Pitch</button><button data-view="1">2 · Evaluation</button><button data-view="2">3 · What we learned</button>
+    </nav>
+    <div class="view" id="v0">
     <div class="eyebrow">Migraine Compass</div>
     <h1>Migraines leave no record.<br><span>We fix that.</span></h1>
     <dl>
@@ -51,6 +68,29 @@
       <dt>Proof</dt><dd>Tested with 10 people: <b>7 in 10</b> feel more in control, <b>8 in 10</b> would show the summary to their doctor.</dd>
       <dt>Next</dt><dd>5 of 7 want to log <i>during</i> the attack, so that moment comes first.</dd>
     </dl>
+    </div>
+    <div class="view" id="v1" hidden>
+    <div class="eyebrow">Evaluation</div>
+    <h1>What is it like to use it?<br><span>Not a usability test.</span></h1>
+    <dl>
+      <dt>Method</dt><dd>A short demo, then use on their own phone, logging at least one migraine. Then an anonymous form: 3 statements, UEQ-S and open questions.</dd>
+      <dt>Who</dt><dd><b>10 people</b> with migraine, 24 Nov – 11 Dec 2026.</dd>
+      <dt>Control</dt><dd><b>7 in 10</b> feel more in control of their migraines.</dd>
+      <dt>Looking back</dt><dd><b>4 in 10</b> say History worries them; 5 say it does not.</dd>
+      <dt>Trust</dt><dd><b>8 in 10</b> would show the summary to their doctor.</dd>
+      <dt>UEQ-S</dt><dd><b>+1.04</b> overall, but split: five people at <b>+2.8</b>, five at <b>−0.7</b>.</dd>
+      <dt>Voice</dt><dd class="quote">“Seeing it clearly forces me to take my migraines more seriously.” <small>E5, translated</small></dd>
+    </dl>
+    </div>
+    <div class="view" id="v2" hidden>
+    <div class="eyebrow">What we learned</div>
+    <h1>Three takeaways<br><span>and what we change.</span></h1>
+    <ol class="take">
+      <li><b>People want to log during the attack.</b> 5 of 7 said so; we had assumed the opposite.<em>→ A large, dark “Starting now” that also saves intensity with one tap.</em></li>
+      <li><b>Very easy for half, too wordy for the other half.</b> “Less text”, “simpler”.<em>→ Cut text, clearer dates and months, and talk to people in person.</em></li>
+      <li><b>Looking back brings awareness, and some worry.</b> The summary is trusted; AI changing it, less so.<em>→ Keep plain counts and “possibilities, not causes”; show what the AI changed; add treatments.</em></li>
+    </ol>
+    </div>
   </section>
   <div class="phone" id="phone"><div class="screen" id="screen">
     <iframe id="app" title="Migraine Compass app" src="/?lang=en"></iframe>
@@ -76,6 +116,20 @@
     screen.style.width = 390 * s + 'px'; screen.style.height = 844 * s + 'px';
   }
   addEventListener('resize', fit); fit();
+  // Left panel: 1 Pitch · 2 Evaluation · 3 What we learned (buttons, keys 1–3 or ←/→). The phone and the QR never change.
+  let view = 0;
+  function show(v) {
+    view = (v + 3) % 3;
+    document.querySelectorAll('.view').forEach((el, k) => { el.hidden = k !== view; });
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.view === view));
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(+b.dataset.view));
+  addEventListener('keydown', e => {
+    if (['1', '2', '3'].includes(e.key)) show(+e.key - 1);
+    else if (e.key === 'ArrowRight' || e.key === 'PageDown') show(view + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(view - 1);
+  });
+
   let lang = 'en';
   const mark = () => document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   mark();
