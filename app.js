@@ -21,7 +21,10 @@ const APP_URL = 'https://migraine-compass.pages.dev';
 const GROUPS = ['routine', 'food', 'feelings'];
 const UNITS = ['min', 'hours', 'days'];
 const FEEDBACK_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfG9RKKRzTS_LGPfTIUviv5vzTiU6vG5_XAGU24vawXJuzG4g/viewform';
-const EVAL_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLScND-Njh00GLtgika9plVlZOSR3kby6mKCc_xpSPN4hRtWqLA/viewform';
+// Evaluation form: Portuguese version, and an English copy (same questions and entry ids) for when the app is in English
+const EVAL_BASE = LANG === 'pt'
+  ? 'https://docs.google.com/forms/d/e/1FAIpQLScND-Njh00GLtgika9plVlZOSR3kby6mKCc_xpSPN4hRtWqLA/viewform'
+  : 'https://docs.google.com/forms/d/e/1FAIpQLScO3Cj7A04rDWALV8OhnCKB3oPUq7_54SA0Ae_1rL-p3lbQWw/viewform';
 // Test sessions: opening the app with ?t=T1 stores the participant code on this phone,
 // so the evaluation form opens with the code already filled in (no typing, no mismatch with the facilitator's record).
 (() => {
