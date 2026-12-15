@@ -1,8 +1,12 @@
-# Migraine Compass (PWA prototype)
+# Migraine Compass (web app prototype)
 
-Installable web app for the UX course user tests (Stage 3). Plain HTML/CSS/JS, no build step.
+Web app for the UX course evaluation (Stage 3). It runs in any phone browser, nothing to install. Plain HTML/CSS/JS, no build step.
 All entries stay on the device (`localStorage`). Sleep and screen time are simulated; weather uses
 the browser location and the free Open-Meteo API.
+
+## Evaluation questionnaire
+
+The questionnaire (Portuguese and English Google Forms), its questions, how the app links to it and where the answers go are documented in [`docs/questionnaire.md`](docs/questionnaire.md).
 
 ## Run locally
 
