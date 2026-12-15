@@ -6,7 +6,7 @@ the browser location and the free Open-Meteo API.
 
 ## Evaluation questionnaire
 
-The questionnaire (Portuguese and English Google Forms), its questions, how the app links to it and where the answers go are documented in [`docs/questionnaire.md`](docs/questionnaire.md).
+The questionnaire (Portuguese and English Google Forms), its questions, how the app links to it and where the answers go are documented in [`docs/questionnaire.md`](docs/questionnaire.md). The Google Apps Script [`tools/create-questionnaire.gs`](tools/create-questionnaire.gs) recreates both forms.
 
 ## Run locally
 
