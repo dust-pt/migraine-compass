@@ -274,7 +274,7 @@ function endCalc() {
 }
 // A migraine cannot have lasted longer than the time since it started (e.g. started 20 min ago, not "15 h")
 const maxDurH = D => Math.max(0.1, (Date.now() - new Date(startFrom(D.started, D.date, D.time))) / 36e5);
-const durTooLong = D => D.ongoing === 'No' && toHours(+D.durValue || 1, D.unit) > maxDurH(D) + 0.1;
+const durTooLong = D => D.ongoing === 'No' && toHours(+D.durValue || 1, D.unit) > maxDurH(D) + 0.3; // small margin: durations are rounded to 5 min and to at least 15 min
 function fitDur(D) { if (D.ongoing === 'No' && D.started !== 'Another day') [D.durValue, D.unit] = toValUnit(maxDurH(D)); }
 const toValUnit = h => h < 1 ? [Math.max(5, Math.round(h * 60 / 5) * 5), 'min'] : h < 48 ? [Math.round(h), 'hours'] : [Math.round(h / 24), 'days'];
 
@@ -293,8 +293,8 @@ const screens = {
         <p>${esc(TX.since(new Date(l.start).toLocaleString(LOC, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ''), fmtDur(elapsedH(l)).replace(' ', '\u00a0')))}</p>
         ${l.quick ? `<p class="note" style="margin:6px 0 0">${L('When you feel better, tap “It ended” to fill in the rest.')}</p>` : ''}</div>
         <button class="btn small-btn" data-a="endStart" data-v="${l.id}">${L('It ended')}</button></div>`).join('')}
-      ${all.some(l => l.ongoing === 'Yes') ? '' /* one migraine at a time: a new one can be logged once this one has ended */ : `<button class="hero" data-a="start"><b>${L('Log a migraine')}</b><span>${L('Three quick steps: when and routine, food and feelings, what helped.')}</span><small class="privacy">${L('Your entries are not saved in the cloud.')}</small><i>${L('Start ›')}</i></button>
-      <button class="textlink quick" data-a="quickStart">${L('Starting now? Save only the time and rest — fill in the rest later')}</button>`}
+      ${all.some(l => l.ongoing === 'Yes') ? '' /* one migraine at a time: a new one can be logged once this one has ended */ : `<button class="hero" data-a="start"><b>${L('Log a migraine')}</b><span>${L('Still going on? Just tap when it started. The rest, when it ends.')}</span><small class="privacy">${L('Your entries are not saved in the cloud.')}</small><i>${L('Start ›')}</i></button>
+`}
       ${showInvite() ? `<div class="card invite"><p class="label">${L('Help us improve the app')}</p>
         <p style="margin-bottom:10px">${L('Would you answer a short form about the app? It takes about 5 minutes and is anonymous.')}</p>
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the form')}</a>
@@ -313,16 +313,19 @@ const screens = {
 
   log1() {
     const d = S.draft, a = d.auto;
+    // Still going on: only when it started is asked now; everything else is filled in after "It ended"
+    if (d.ongoing === 'Yes') return step(1, 'When did it start?', 'If it is still going on, only the start is saved for now.', `
+      ${startedCard(d)}
+      <div class="card"><p class="label">${L('Still ongoing?')}</p>${chips('ongoing', OPT.ongoing, d.ongoing)}
+        <p class="note" style="margin-top:10px">${L('Rest now. When it ends, tap “It ended” on Home to add how strong it was and what came before.')}</p></div>`,
+      'save', 'home', 'Save migraine');
     return step(1, 'When did it start?', 'How strong it is, and what changed in the last 24 hours.', `
       <div class="autobox compact"><p class="label">${L('Filled in automatically')}</p>
         <div class="autogrid"><div><small>${L('Sleep last night')}</small><b>${a ? hm(a.sleepMin) : '…'}</b></div>
           <div><small>${L('Weather')}</small><b>${a && a.weather ? esc(a.weather) : '…'}</b></div>
           <div><small>${L('Screen time')}</small><b>${a ? hm(a.screenMin) : '…'}</b></div></div>
         <p class="note">${L('With your permission: smartwatch, weather change since yesterday, phone. Sample data.')}</p></div>
-      <div class="card"><p class="label">${L('Started')}</p>${chips('started', OPT.started, d.started)}
-        ${d.started === 'Another day' ? `<div class="pastrow"><label><small>${L('Day')}</small><input id="pastDate" type="date" max="${dayISO(new Date())}" value="${d.date}"></label>
-          <label><small>${L('Time (about)')}</small><input id="pastTime" type="time" value="${d.time}"></label></div>
-          <p class="note">${L('For a migraine that happened before. The weather is looked up for that day.')}</p>` : ''}</div>
+      ${startedCard(d)}
       <div class="card"><p class="label">${L('Intensity (1 = mild, 10 = severe)')}</p>
         <div class="circles">${[1,2,3,4,5,6,7,8,9,10].map(n =>
           `<button class="chip" data-a="intensity" data-v="${n}" aria-pressed="${d.intensity === n}">${n}</button>`).join('')}</div></div>
@@ -341,8 +344,7 @@ const screens = {
     return step(2, 'Food, drink and feelings', 'Select what applies. Everything is optional.', `
       ${optCard('food', d.food)}
       ${optCard('feelings', d.feelings)}
-      ${d.ongoing === 'Yes' ? `<p class="note" style="margin-top:4px">${L('What you took and what helped can be added when it ends: tap “It ended” on Home.')}</p>` : ''}`,
-      d.ongoing === 'Yes' ? 'save' : 'log4', 'log1', d.ongoing === 'Yes' ? 'Save migraine' : 'Next');
+`, 'log4', 'log1');
   },
 
   log4() {
@@ -478,14 +480,21 @@ function optCard(g, sel) {
     <button class="textlink small editlink" data-a="optDone">${L('Done')}</button></div>`;
 }
 
+function startedCard(d) {
+  return `<div class="card"><p class="label">${L('Started')}</p>${chips('started', OPT.started, d.started)}
+    ${d.started === 'Another day' ? `<div class="pastrow"><label><small>${L('Day')}</small><input id="pastDate" type="date" max="${dayISO(new Date())}" value="${d.date}"></label>
+      <label><small>${L('Time (about)')}</small><input id="pastTime" type="time" value="${d.time}"></label></div>
+      <p class="note">${L('For a migraine that happened before. The weather is looked up for that day.')}</p>` : ''}</div>`;
+}
+
 function step(n, title, sub, body, next, back, cta = 'Next') {
   title = L(title); sub = L(sub); cta = L(cta);
-  // while the migraine is still going on, "What happened after?" is left for when it ends: 2 steps instead of 3
-  const total = S.draft && S.draft.ongoing === 'Yes' ? 2 : 3;
+  // while the migraine is still going on, only the start is asked: 1 step instead of 3
+  const total = S.draft && S.draft.ongoing === 'Yes' ? 1 : 3;
   return `<div class="screen">
-    <div class="stephead"><button class="back" data-a="go" data-v="${back}">${L('‹ Back')}</button><span class="progress">${TX.stepOf(n, total)}</span>
-      <button class="back skiptop" data-a="${next === 'save' ? 'save' : 'go'}" data-v="${next}">${L('Skip ›')}</button></div>
-    <div class="segs">${[1, 2, 3].slice(0, total).map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="stephead"><button class="back" data-a="go" data-v="${back}">${L('‹ Back')}</button><span class="progress">${total > 1 ? TX.stepOf(n, total) : ''}</span>
+      ${total > 1 ? `<button class="back skiptop" data-a="${next === 'save' ? 'save' : 'go'}" data-v="${next}">${L('Skip ›')}</button>` : '<span></span>'}</div>
+    ${total > 1 ? `<div class="segs">${[1, 2, 3].slice(0, total).map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>` : ''}
     <h1>${esc(title)}</h1><p class="sub">${esc(sub)}</p>${body}
     <div class="footer"><button class="btn" data-a="${next === 'save' ? 'save' : 'go'}" data-v="${next}">${cta}</button></div></div>`;
 }
@@ -628,10 +637,14 @@ document.addEventListener('click', e => {
     const { durValue, unit, ...entry } = rest;
     if (entry.ongoing === 'No') entry.durationH = Math.round(Math.min(toHours(+durValue || 1, unit), maxDurH(D)) * 100) / 100;
     const { date, time, completeId, finishOnly, ...clean } = entry;
-    const rec = Object.assign({ id: completeId || 'l' + Date.now(), start: startFrom(started, date, time) }, clean);
+    let rec = Object.assign({ id: completeId || 'l' + Date.now(), start: startFrom(started, date, time) }, clean);
+    if (rec.ongoing === 'Yes') // still going on: only the start (and the automatic sleep/weather); the rest after "It ended"
+      rec = { id: rec.id, start: rec.start, quick: true, ongoing: 'Yes', intensity: null, routine: [], food: [], feelings: [], medication: null, helped: [], note: '', auto: rec.auto };
     const at = completeId ? all.findIndex(x => x.id === completeId) : -1;
     if (at >= 0) all[at] = rec; else all.push(rec);
-    saveLogs(all); S.draft = blankDraft(); return go('saved');
+    saveLogs(all); S.draft = blankDraft();
+    if (rec.ongoing === 'Yes') { toast(L('Time saved. Rest; you can fill in the rest later.')); return go('home'); }
+    return go('saved');
   }
   if (a === 'night') { write('mc.settings', Object.assign(settings(), { theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' })); applyTheme(); return render(); }
   if (a === 'share') {
