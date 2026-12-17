@@ -32,7 +32,7 @@ const EVAL_BASE = LANG === 'pt'
   if (params.get('inquerito') === 'feito') {
     try {
       const s = JSON.parse(localStorage.getItem('mc.settings') || '{}');
-      const own = JSON.parse(localStorage.getItem('mc.logs') || '[]').filter(l => !l.demo).length;
+      const own = JSON.parse(localStorage.getItem('mc.logs') || '[]').filter(l => !l.demo && l.ongoing !== 'Yes').length;
       s.invite = 'done'; if (own >= 3) s.invite2 = 'done'; // answered after the 3rd migraine: both rounds are covered
       localStorage.setItem('mc.settings', JSON.stringify(s));
     } catch {}
@@ -246,12 +246,13 @@ function monthDetail(key) {
 
 // The evaluation form card stays on Home until the form is sent: the form's confirmation page links back with ?inquerito=feito
 // The evaluation form only makes sense after the person has logged at least one migraine of their own (sample data does not count).
-const ownCount = () => read('mc.logs', []).filter(l => !l.demo).length;
+// Only migraines that have ended count, and the card is hidden while one is still going on.
+const ownCount = () => read('mc.logs', []).filter(l => !l.demo && l.ongoing !== 'Yes').length;
 const hasOwnLog = () => ownCount() > 0;
 // The form is asked twice: after the 1st migraine of one's own and again after the 3rd (sample data does not count).
 // Round 1 also shows with no entries (e.g. after "Delete all", for demos), with a note that it is more useful after a first log.
 const inviteRound = () => { const st = settings(); if (st.invite !== 'done') return 1; if (ownCount() >= 3 && st.invite2 !== 'done') return 2; return 0; };
-const showInvite = () => inviteRound() > 0;
+const showInvite = () => !read('mc.logs', []).some(l => l.ongoing === 'Yes') && inviteRound() > 0;
 const markAnswered = () => saveSettings(ownCount() >= 3 ? { invite: 'done', invite2: 'done' } : { invite: 'done' });
 // Share the app: the phone's own share sheet when there is one, otherwise a few direct links
 const shareText = () => L('I use Migraine Compass to log my migraines. Try it:');
