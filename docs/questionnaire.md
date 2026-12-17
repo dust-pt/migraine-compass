@@ -25,7 +25,7 @@ A new form gets new links and new entry ids. To use it in the app, put its publi
 
 - In `app.js`, `EVAL_BASE` holds the link of the Portuguese form when the app is in Portuguese and of the English form otherwise (language from Settings, `?lang=`, or the phone).
 - Both forms use the same question ids. The app pre-fills the code field, `entry.2107248025`, with the participant code (`T1`… from the session page) or, when there is none, an anonymous code made on the phone (`U-XXXX`). Opened from a plain link, the participant writes “sem código” / “no code”.
-- Home shows the card “Help us improve the app” only after the person has logged at least one migraine of their own (sample data does not count), and keeps it until the form is sent.
+- Home shows the card “Help us improve the app” until the form is sent, also with no entries (for example after “Delete all”). While the person has no migraine of their own (sample data does not count), the card and Settings add the note “Even better after you log a migraine of your own.”
 - The confirmation message of both forms links to `https://migraine-compass.pages.dev/?inquerito=feito`, which hides the card in the app.
 
 ## Introduction and consent

@@ -243,7 +243,8 @@ function monthDetail(key) {
 // The evaluation form card stays on Home until the form is sent: the form's confirmation page links back with ?inquerito=feito
 // The evaluation form only makes sense after the person has logged at least one migraine of their own (sample data does not count).
 const hasOwnLog = () => read('mc.logs', []).some(l => !l.demo);
-const showInvite = () => settings().invite !== 'done' && hasOwnLog();
+// The card also shows with no entries (e.g. after "Delete all"), with a note that the form is more useful after a first log.
+const showInvite = () => settings().invite !== 'done';
 // Share the app: the phone's own share sheet when there is one, otherwise a few direct links
 const shareText = () => L('I use Migraine Compass to log my migraines. Try it:');
 function shareSheet() {
@@ -297,6 +298,7 @@ const screens = {
 `}
       ${showInvite() ? `<div class="card invite"><p class="label">${L('Help us improve the app')}</p>
         <p style="margin-bottom:10px">${L('Would you answer a short form about the app? It takes about 5 minutes and is anonymous.')}</p>
+        ${hasOwnLog() ? '' : `<p class="note" style="margin:-4px 0 10px">${L('Even better after you log a migraine of your own.')}</p>`}
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the form')}</a>
         <p class="note" style="margin:10px 0 0">${L('This card disappears after you send the form.')} <button class="textlink small" style="margin:0" data-a="inviteDone">${L('I already answered')}</button></p></div>` : ''}
       ${last ? `<div class="card lastcard${S.lastOpen ? ' open' : ''}"><button class="lasthead" data-a="lastToggle" aria-expanded="${!!S.lastOpen}">
@@ -447,9 +449,8 @@ const screens = {
           `<button class="chip" data-a="theme" data-v="${k}" aria-pressed="${s.theme === k}">${L(l)}</button>`).join('')}</div></div>
       <div class="card"><p class="label">${L('Feedback')}</p>
         <p class="muted small" style="margin-bottom:10px">${L('Have a suggestion or found a problem? Tell the team in a short, anonymous form.')}</p>
-        ${hasOwnLog() ? `<a class="btn outline" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the evaluation form')}</a>`
-          : `<button class="btn outline" style="width:100%;margin-bottom:6px" disabled>${L('Answer the evaluation form')}</button>
-             <p class="note" style="margin:0 0 10px">${L('Log at least one migraine first, so you can tell us how it went.')}</p>`}
+        <a class="btn outline" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the evaluation form')}</a>
+        ${hasOwnLog() ? '' : `<p class="note" style="margin:-4px 0 10px">${L('Even better after you log a migraine of your own.')}</p>`}
         ${s.pcode ? `<p class="note" style="margin:-4px 0 10px">${L('Participant code on this phone:')} <b>${esc(s.pcode)}</b></p>` : ''}
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${FEEDBACK_FORM}" target="_blank" rel="noopener">${L('Send a suggestion')}</a>
         <p class="note">${L('Suggestions go to a Google form. Please do not write your name or personal health details.')}</p></div>
