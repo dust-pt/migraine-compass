@@ -69,6 +69,12 @@
   .evchart .pies{display:flex;gap:2.2vw;align-items:flex-start;justify-content:center;width:100%}
   .evchart figure{margin:0;text-align:center;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
   .evchart figcaption{color:var(--muted);font-size:clamp(11px,.85vw,15px);margin-top:.2em}
+  .evchart figcaption.top{color:var(--ink);font-weight:700;font-size:clamp(13px,1.05vw,19px);margin:0 0 .5em}
+  .evchart figure.lg svg{max-height:27vh;width:82%}
+  .evchart .leg{list-style:none;margin:.7em 0 0;padding:0;text-align:left;font-size:clamp(12px,.95vw,17px);color:var(--ink)}
+  .evchart .leg li{display:flex;align-items:center;gap:.45em;margin:.25em 0}
+  .evchart .leg i{width:.8em;height:.8em;border-radius:3px;flex:none}
+  .evchart .leg b{min-width:1em}
   .evchart svg{display:block;overflow:visible;width:100%;max-height:36vh}
   .evchart .seg{transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
   .evchart .lab{fill:var(--ink);font-size:19px}
@@ -249,7 +255,7 @@
   const TOPICS = ['m', 'w', 'c', 'l', 't', 'u', 'v'];
   let evTopic = 0;
   const NS2 = 'http://www.w3.org/2000/svg';
-  function donut(parts, center, small, size = 420, pad = 170) {
+  function donut(parts, center, small, size = 420, pad = 170, legend = false) {
     const total = parts.reduce((a, p) => a + p.n, 0), R = size * .3, W = size * .13, cx = size / 2, cy = size / 2, L = 2 * Math.PI * R, gap = 3;
     const svg = document.createElementNS(NS2, 'svg'); svg.setAttribute('viewBox', `${-pad} ${-10} ${size + 2 * pad} ${size + 20}`); 
     const mk = (t, a) => { const e = document.createElementNS(NS2, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -260,6 +266,7 @@
         'stroke-dasharray': `0 ${L}`, 'stroke-dashoffset': -start });
       const tt = mk('title', {}); tt.textContent = `${p.l}: ${p.n}`; c.appendChild(tt); svg.appendChild(c);
       requestAnimationFrame(() => requestAnimationFrame(() => c.setAttribute('stroke-dasharray', `${Math.max(0, len - gap)} ${L}`)));
+      if (legend) { acc += len; return; }
       const mid = (start + len / 2) / L * 2 * Math.PI - Math.PI / 2, lr = R + W / 2 + 22;
       const lx = cx + lr * Math.cos(mid), ly = cy + lr * Math.sin(mid), right = Math.cos(mid) >= -0.01;
       const t = mk('text', { x: lx, y: ly + 5, 'text-anchor': Math.abs(Math.cos(mid)) < .2 ? 'middle' : right ? 'start' : 'end', class: 'lab' });
@@ -280,15 +287,19 @@
     box.innerHTML = `<h2></h2><p class="sub"></p><div class="pies"></div>`;
     box.querySelector('h2').textContent = title; box.querySelector('.sub').textContent = x.sub[k];
     const pies = box.querySelector('.pies');
-    const fig = (svg, cap) => { const f = document.createElement('figure'); f.appendChild(svg); if (cap) { const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); } pies.appendChild(f); };
+    const fig = (svg, cap, leg) => { const f = document.createElement('figure'); if (leg) f.className = 'lg'; if (cap && leg) { const c = document.createElement('figcaption'); c.className = 'top'; c.textContent = cap; f.appendChild(c); } f.appendChild(svg);
+      if (leg) { const ul = document.createElement('ul'); ul.className = 'leg'; leg.forEach(p => { const li = document.createElement('li'); li.innerHTML = `<i style="background:${p.c}"></i><b>${p.n}</b> <span></span>`; li.querySelector('span').textContent = p.l; ul.appendChild(li); }); f.appendChild(ul); }
+      else if (cap) { const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); }
+      pies.appendChild(f); };
     if (k === 'm') {
       const st = document.createElement('div'); st.className = 'steps';
       x.m.forEach((t, j) => { if (j) { const a = document.createElement('div'); a.className = 'arrow'; a.textContent = '→'; st.appendChild(a); }
         const d = document.createElement('div'); d.className = 'step'; d.innerHTML = `<b>${j + 1}</b><span></span>`; d.querySelector('span').textContent = t; st.appendChild(d); });
       pies.appendChild(st);
     } else if (k === 'w') {
-      fig(donut([{ n: 7, l: x.f1, c: C.a }, { n: 1, l: x.f3, c: C.s }, { n: 2, l: x.f2, c: C.d }], '10', x.people, 320, 120), x.often);
-      fig(donut([{ n: 5, l: x.y1, c: C.a }, { n: 3, l: x.y2, c: C.s }, { n: 2, l: x.y3, c: C.d }], '10', x.people, 320, 120), x.long);
+      const P1 = [{ n: 7, l: x.f1, c: C.a }, { n: 1, l: x.f3, c: C.s }, { n: 2, l: x.f2, c: C.d }], P2 = [{ n: 5, l: x.y1, c: C.a }, { n: 3, l: x.y2, c: C.s }, { n: 2, l: x.y3, c: C.d }];
+      fig(donut(P1, '10', x.people, 320, 0, true), x.often, P1);
+      fig(donut(P2, '10', x.people, 320, 0, true), x.long, P2);
     } else if (k === 'c') fig(donut([{ n: 1, l: x.sa, c: C.s }, { n: 6, l: x.ag, c: C.a }, { n: 2, l: x.ne, c: C.n }, { n: 1, l: x.di, c: C.x }], '7', x.of10));
     else if (k === 'l') fig(donut([{ n: 5, l: x.nw, c: C.a }, { n: 1, l: x.ne, c: C.n }, { n: 4, l: x.wo, c: C.x }], '4', x.of10));
     else if (k === 't') fig(donut([{ n: 5, l: x.sa, c: C.s }, { n: 3, l: x.ag, c: C.a }, { n: 2, l: x.di, c: C.x }], '8', x.of10));
