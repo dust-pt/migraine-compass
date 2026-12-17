@@ -56,38 +56,37 @@
   main.figview .left{min-width:0;max-width:31vw}
   main.figview .right{display:none}
   main.figview .figma{width:100%;height:84vh}
-  /* view 3: the topics are a row of buttons; the chart of the chosen topic appears below them, in the left column */
-  #v2 dl{display:flex;flex-wrap:wrap;gap:.4em}
-  #v2 dt{cursor:pointer;padding:.45em .8em;border-radius:999px;border:1px solid var(--line);opacity:.75;font-size:.68em;transition:opacity .2s,background .2s}
-  #v2 dt:hover{opacity:1}
-  #v2 dt.on{opacity:1;background:var(--primary);color:var(--bg);border-color:var(--primary)}
-  #v2 dd{display:none}
-  #v2 .tip{color:var(--muted);font-size:clamp(10px,.75vw,13px);margin:.6em 0 0}
-  .evchart{margin-top:1.4vh;min-height:44vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .evchart h2{margin:0 0 .2em;font-size:clamp(16px,1.5vw,28px);letter-spacing:-.3px;text-align:center}
-  .evchart .sub{color:var(--muted);font-size:clamp(11px,.9vw,16px);margin:0 0 1vh;text-align:center}
-  .evchart .pies{display:flex;gap:2.2vw;align-items:flex-start;justify-content:center;width:100%}
-  .evchart figure{margin:0;text-align:center;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
-  .evchart figcaption{color:var(--muted);font-size:clamp(11px,.85vw,15px);margin-top:.2em}
-  .evchart figcaption.top{color:var(--ink);font-weight:700;font-size:clamp(13px,1.05vw,19px);margin:0 0 .5em}
-  .evchart figure.lg svg{max-height:27vh;width:82%}
-  .evchart .leg{list-style:none;margin:.7em 0 0;padding:0;text-align:left;font-size:clamp(12px,.95vw,17px);color:var(--ink)}
-  .evchart .leg li{display:flex;align-items:center;gap:.45em;margin:.25em 0}
-  .evchart .leg i{width:.8em;height:.8em;border-radius:3px;flex:none}
-  .evchart .leg b{min-width:1em}
-  .evchart svg{display:block;overflow:visible;width:100%;max-height:36vh}
-  .evchart .seg{transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
-  .evchart .lab{fill:var(--ink);font-size:19px}
-  .evchart .labn{font-weight:800;font-size:26px}
-  .evchart .ctr{fill:var(--ink);font-weight:800;font-size:48px}
-  .evchart .ctrs{fill:var(--muted);font-size:16px}
-  .evchart blockquote{margin:0;font-size:clamp(18px,1.8vw,34px);line-height:1.3;text-align:center}
-  .evchart blockquote small{display:block;margin-top:.8em;color:var(--muted);font-size:.5em}
-  .evchart .steps{display:flex;gap:.6vw;align-items:stretch;width:100%}
-  .evchart .step{flex:1;background:#16272A;border:1px solid var(--line);border-radius:12px;padding:1.6vh .7vw;text-align:center}
-  .evchart .step b{display:block;font-size:clamp(22px,2.2vw,40px);color:var(--primary)}
-  .evchart .step span{color:var(--ink);font-size:clamp(11px,.9vw,16px)}
-  .evchart .arrow{align-self:center;color:var(--muted)}
+  /* view 3: full screen, all the charts at once (no phone, no QR) */
+  main.evfull{grid-template-columns:1fr;align-items:stretch;padding:2.2vh 3vw 1vh}
+  main.evfull .left{max-width:none;min-width:0;justify-self:stretch;display:flex;flex-direction:column;height:100%}
+  main.evfull .phone,main.evfull .right,main.evfull .figma{display:none}
+  main.evfull .views{margin-bottom:1vh}
+  #v2{display:flex;flex-direction:column;height:100%}
+  #v2[hidden]{display:none}
+  #v2 .ehead{display:flex;align-items:baseline;gap:1.2vw;flex-wrap:wrap}
+  #v2 h1{font-size:clamp(20px,2.1vw,40px);margin:0 0 1.2vh}
+  #v2 h1 br{display:none}
+  #v2 h1 span{margin-left:.35em}
+  #v2 dl{display:none}
+  .evgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1.2vw;padding-bottom:7vh}
+  .tile{background:#132022;border:1px solid var(--line);border-radius:14px;padding:1.4vh .9vw;display:flex;flex-direction:column;min-height:0;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+  .tile.in{opacity:1;transform:none}
+  .tile h3{margin:0;font-size:clamp(11px,.85vw,16px);letter-spacing:.1em;text-transform:uppercase;color:var(--primary)}
+  .tile .q{margin:.3em 0 0;color:var(--muted);font-size:clamp(10px,.78vw,14px);line-height:1.3;min-height:2.6em}
+  .tile .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:.8vw}
+  .tile svg{display:block;height:100%;max-height:22vh;width:auto;max-width:52%;flex:none}
+  .tile .seg{transition:stroke-dasharray 1s cubic-bezier(.2,.7,.2,1)}
+  .tile .ctr{fill:var(--ink);font-weight:800;font-size:58px}
+  .tile .ctrs{fill:var(--muted);font-size:20px}
+  .tile .leg{list-style:none;margin:0;padding:0;font-size:clamp(11px,.85vw,16px);color:var(--ink)}
+  .tile .leg li{display:flex;align-items:center;gap:.4em;margin:.3em 0;line-height:1.2}
+  .tile .leg i{width:.8em;height:.8em;border-radius:3px;flex:none}
+  .tile .leg b{min-width:1.1em;font-size:1.15em}
+  .tile .steps{display:flex;flex-direction:column;gap:.7vh;width:100%}
+  .tile .step{display:flex;align-items:center;gap:.6vw;background:#16272A;border:1px solid var(--line);border-radius:10px;padding:.9vh .7vw;color:var(--ink);font-size:clamp(11px,.85vw,16px);line-height:1.25}
+  .tile .step b{font-size:1.7em;color:var(--primary);min-width:1em;text-align:center}
+  .tile blockquote{margin:0;font-size:clamp(14px,1.25vw,24px);line-height:1.3;text-align:center}
+  .tile blockquote small{display:block;margin-top:.7em;color:var(--muted);font-size:.6em}
   .phone{position:relative;border-radius:46px;padding:12px;background:#000;box-shadow:0 0 0 2px #333,0 30px 80px rgba(0,0,0,.6)}
   .screen{border-radius:34px;overflow:hidden;background:#fff;position:relative}
   iframe{border:0;width:390px;height:844px;transform-origin:0 0;display:block}
@@ -107,7 +106,7 @@
 <main>
   <section class="left">
     <nav class="views" aria-label="Presentation parts">
-      <button data-view="0" aria-pressed="true" data-k="nav0">1 · Pitch</button><button data-view="1" data-k="nav1">2 · Prototype</button><button data-view="2" data-k="nav2">3 · Evaluation</button><button data-view="3" data-k="nav3">4 · What we learned</button>
+      <button data-view="0" aria-pressed="true" data-k="nav0">1 · Pitch</button><button data-view="1" data-k="nav1">2 · Hi-fi prototype</button><button data-view="2" data-k="nav2">3 · Evaluation</button><button data-view="3" data-k="nav3">4 · Live demo</button>
     </nav>
     <div class="view" id="v0">
     <div class="eyebrow">Migraine Compass</div>
@@ -131,7 +130,6 @@
       <dt data-k="e_m_t">Method</dt><dd data-k="e_m">A short demo, then use on their own phone, logging at least one migraine. Then an anonymous form: 3 statements, UEQ-S and open questions.</dd><dt data-k="e_w_t">Who</dt><dd data-k="e_w"><b>10 people</b> with migraine, 24 Nov – 11 Dec 2026.</dd><dt data-k="e_c_t">Control</dt><dd data-k="e_c"><b>7 in 10</b> feel more in control of their migraines.</dd><dt data-k="e_l_t">Looking back</dt><dd data-k="e_l"><b>4 in 10</b> say History worries them; 5 say it does not.</dd><dt data-k="e_t_t">Trust</dt><dd data-k="e_t"><b>8 in 10</b> would show the summary to their doctor.</dd><dt data-k="e_u_t">UEQ-S</dt><dd data-k="e_u"><b>+1.04</b> overall, but split: five people at <b>+2.8</b>, five at <b>−0.7</b>.</dd><dt data-k="e_v_t">Testimony</dt><dd data-k="e_v" class="quote">“Seeing it clearly forces me to take my migraines more seriously.” <small>E5, translated</small></dd>
     </dl>
     <div class="evchart" id="evchart" aria-live="polite"></div>
-    <p class="tip" data-k="e_tip">Click a topic, or use ↑ ↓.</p>
     </div>
     <div class="view" id="v3" hidden>
     <div class="eyebrow" data-k="l_eb">What we learned</div>
@@ -243,17 +241,15 @@
       hi: 'Very positive (+2.8)', lo: 'Slightly negative (−0.7)',
       m: ['Short demo', 'Own phone, at least one migraine', 'Anonymous form: 3 statements, UEQ-S, open questions'],
       sub: { m: 'Oral consent first, and again at the start of the form.', w: '24 Nov – 11 Dec 2026', c: '“Using the app makes me feel more in control of my migraines.”',
-        l: '“Seeing my migraine history in the app makes me worried.”', t: '“I would trust the summary enough to show it to my doctor.”', u: 'Mean of the 8 UEQ-S items per person, from −3 to +3. Same result in the official UEQ-S tool.', v: '' } },
+        l: '“Seeing my migraine history in the app makes me worried.”', t: '“I would trust the summary enough to show it to my doctor.”', u: 'Mean of the 8 UEQ-S items per person, from −3 to +3. Same result in the official UEQ-S tool.', u2: 'Mean per person (−3 to +3), official UEQ-S tool.', v: '' } },
     pt: { sa: 'Concordo totalmente', ag: 'Concordo', ne: 'Neutro', di: 'Discordo', wo: 'Preocupa', nw: 'Não preocupa',
       f1: '1 a 3 por mês', f2: 'Menos de 1 por mês', f3: 'Semanal ou mais', y1: '2 a 10 anos', y2: 'Mais de 10 anos', y3: 'Menos de 2 anos',
       often: 'Com que frequência', long: 'Há quanto tempo', people: 'pessoas', of10: 'em 10', overall: 'global',
       hi: 'Muito positivo (+2,8)', lo: 'Ligeiramente negativo (−0,7)',
       m: ['Demonstração curta', 'No próprio telemóvel, pelo menos uma enxaqueca', 'Questionário anónimo: 3 afirmações, UEQ-S, perguntas abertas'],
       sub: { m: 'Consentimento oral primeiro, e outra vez no início do questionário.', w: '24 nov. – 11 dez. 2026', c: '“Usar a app faz-me sentir com mais controlo sobre as minhas enxaquecas.”',
-        l: '“Ver o meu histórico de enxaquecas na app deixa-me preocupado/a.”', t: '“Confiaria no resumo para o médico o suficiente para o mostrar ao meu médico.”', u: 'Média dos 8 itens do UEQ-S por pessoa, de −3 a +3. O mesmo resultado na ferramenta oficial do UEQ-S.', v: '' } }
+        l: '“Ver o meu histórico de enxaquecas na app deixa-me preocupado/a.”', t: '“Confiaria no resumo para o médico o suficiente para o mostrar ao meu médico.”', u: 'Média dos 8 itens do UEQ-S por pessoa, de −3 a +3. O mesmo resultado na ferramenta oficial do UEQ-S.', u2: 'Média por pessoa (−3 a +3), ferramenta oficial do UEQ-S.', v: '' } }
   };
-  const TOPICS = ['m', 'w', 'c', 'l', 't', 'u', 'v'];
-  let evTopic = 0;
   const NS2 = 'http://www.w3.org/2000/svg';
   function donut(parts, center, small, size = 420, pad = 170, legend = false) {
     const total = parts.reduce((a, p) => a + p.n, 0), R = size * .3, W = size * .13, cx = size / 2, cy = size / 2, L = 2 * Math.PI * R, gap = 3;
@@ -274,39 +270,38 @@
       const l = mk('tspan', { x: lx, dy: 20 }); l.textContent = p.l; t.appendChild(l); svg.appendChild(t);
       acc += len;
     });
-    if (center) { const t = mk('text', { x: cx, y: cy + (small ? 6 : 14), 'text-anchor': 'middle', class: 'ctr' }); t.textContent = center; svg.appendChild(t); }
+    if (center) { const t = mk('text', { x: cx, y: cy + (small ? 6 : 14), 'text-anchor': 'middle', class: 'ctr' }); t.textContent = center; if (center.length > 3) t.style.fontSize = '0.72em'; svg.appendChild(t); }
     if (small) { const t = mk('text', { x: cx, y: cy + 32, 'text-anchor': 'middle', class: 'ctrs' }); t.textContent = small; svg.appendChild(t); }
     return svg;
   }
-  function evShow(i) {
-    evTopic = i;
-    const k = TOPICS[i], x = TX[lang], box = document.getElementById('evchart');
-    document.querySelectorAll('#v2 dt').forEach((d, j) => d.classList.toggle('on', j === i));
-    document.querySelectorAll('#v2 dd').forEach((d, j) => d.classList.toggle('on', j === i));
-    const title = document.querySelector(`#v2 dt:nth-of-type(${i + 1})`).textContent;
-    box.innerHTML = `<h2></h2><p class="sub"></p><div class="pies"></div>`;
-    box.querySelector('h2').textContent = title; box.querySelector('.sub').textContent = x.sub[k];
-    const pies = box.querySelector('.pies');
-    const fig = (svg, cap, leg) => { const f = document.createElement('figure'); if (leg) f.className = 'lg'; if (cap && leg) { const c = document.createElement('figcaption'); c.className = 'top'; c.textContent = cap; f.appendChild(c); } f.appendChild(svg);
-      if (leg) { const ul = document.createElement('ul'); ul.className = 'leg'; leg.forEach(p => { const li = document.createElement('li'); li.innerHTML = `<i style="background:${p.c}"></i><b>${p.n}</b> <span></span>`; li.querySelector('span').textContent = p.l; ul.appendChild(li); }); f.appendChild(ul); }
-      else if (cap) { const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); }
-      pies.appendChild(f); };
-    if (k === 'm') {
-      const st = document.createElement('div'); st.className = 'steps';
-      x.m.forEach((t, j) => { if (j) { const a = document.createElement('div'); a.className = 'arrow'; a.textContent = '→'; st.appendChild(a); }
-        const d = document.createElement('div'); d.className = 'step'; d.innerHTML = `<b>${j + 1}</b><span></span>`; d.querySelector('span').textContent = t; st.appendChild(d); });
-      pies.appendChild(st);
-    } else if (k === 'w') {
-      const P1 = [{ n: 7, l: x.f1, c: C.a }, { n: 1, l: x.f3, c: C.s }, { n: 2, l: x.f2, c: C.d }], P2 = [{ n: 5, l: x.y1, c: C.a }, { n: 3, l: x.y2, c: C.s }, { n: 2, l: x.y3, c: C.d }];
-      fig(donut(P1, '10', x.people, 320, 0, true), x.often, P1);
-      fig(donut(P2, '10', x.people, 320, 0, true), x.long, P2);
-    } else if (k === 'c') fig(donut([{ n: 1, l: x.sa, c: C.s }, { n: 6, l: x.ag, c: C.a }, { n: 2, l: x.ne, c: C.n }, { n: 1, l: x.di, c: C.x }], '7', x.of10));
-    else if (k === 'l') fig(donut([{ n: 5, l: x.nw, c: C.a }, { n: 1, l: x.ne, c: C.n }, { n: 4, l: x.wo, c: C.x }], '4', x.of10));
-    else if (k === 't') fig(donut([{ n: 5, l: x.sa, c: C.s }, { n: 3, l: x.ag, c: C.a }, { n: 2, l: x.di, c: C.x }], '8', x.of10));
-    else if (k === 'u') fig(donut([{ n: 5, l: x.hi, c: C.a }, { n: 5, l: x.lo, c: C.x }], lang === 'pt' ? '+1,04' : '+1.04', x.overall));
-    else if (k === 'v') { const q = document.createElement('blockquote'); q.innerHTML = T[lang].e_v; pies.appendChild(q); }
+  function evShow() {
+    const x = TX[lang], v2 = document.getElementById('v2');
+    let g = document.getElementById('evgrid');
+    if (!g) { g = document.createElement('div'); g.className = 'evgrid'; g.id = 'evgrid'; v2.appendChild(g); }
+    g.innerHTML = '';
+    const name = k => document.querySelector(`#v2 dt[data-k="e_${k}_t"]`).textContent;
+    const tile = (title, q) => { const t = document.createElement('section'); t.className = 'tile'; t.innerHTML = '<h3></h3><p class="q"></p><div class="body"></div>';
+      t.querySelector('h3').textContent = title; t.querySelector('.q').textContent = q || ''; g.appendChild(t); return t.querySelector('.body'); };
+    const pie = (body, parts, c, sm) => { body.appendChild(donut(parts, c, sm, 320, 0, true));
+      const ul = document.createElement('ul'); ul.className = 'leg';
+      parts.forEach(p => { const li = document.createElement('li'); li.innerHTML = `<i style="background:${p.c}"></i><b>${p.n}</b><span></span>`; li.querySelector('span').textContent = p.l; ul.appendChild(li); });
+      body.appendChild(ul); };
+    // 1 Method
+    let b = tile(name('m'), x.sub.m); const st = document.createElement('div'); st.className = 'steps';
+    x.m.forEach((t, j) => { const d = document.createElement('div'); d.className = 'step'; d.innerHTML = `<b>${j + 1}</b><span></span>`; d.querySelector('span').textContent = t; st.appendChild(d); }); b.appendChild(st);
+    // 2–3 Who
+    pie(tile(name('w') + ' · ' + x.often, x.sub.w), [{ n: 7, l: x.f1, c: C.a }, { n: 1, l: x.f3, c: C.s }, { n: 2, l: x.f2, c: C.d }], '10', x.people);
+    pie(tile(name('w') + ' · ' + x.long, x.sub.w), [{ n: 5, l: x.y1, c: C.a }, { n: 3, l: x.y2, c: C.s }, { n: 2, l: x.y3, c: C.d }], '10', x.people);
+    // 4 UEQ-S
+    pie(tile(name('u'), x.sub.u2), [{ n: 5, l: x.hi, c: C.a }, { n: 5, l: x.lo, c: C.x }], lang === 'pt' ? '+1,04' : '+1.04', x.overall);
+    // 5–7 statements
+    pie(tile(name('c'), x.sub.c), [{ n: 1, l: x.sa, c: C.s }, { n: 6, l: x.ag, c: C.a }, { n: 2, l: x.ne, c: C.n }, { n: 1, l: x.di, c: C.x }], '7', x.of10);
+    pie(tile(name('l'), x.sub.l), [{ n: 5, l: x.nw, c: C.a }, { n: 1, l: x.ne, c: C.n }, { n: 4, l: x.wo, c: C.x }], '4', x.of10);
+    pie(tile(name('t'), x.sub.t), [{ n: 5, l: x.sa, c: C.s }, { n: 3, l: x.ag, c: C.a }, { n: 2, l: x.di, c: C.x }], '8', x.of10);
+    // 8 Testimony
+    b = tile(name('v'), ''); const q = document.createElement('blockquote'); q.innerHTML = T[lang].e_v; b.appendChild(q);
+    g.querySelectorAll('.tile').forEach((t, j) => setTimeout(() => t.classList.add('in'), 60 + j * 90));
   }
-  document.querySelectorAll('#v2 dt').forEach((d, j) => { d.tabIndex = 0; d.setAttribute('role', 'button'); d.onclick = () => evShow(j); d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); evShow(j); } }; });
   let view = 0;
   function show(v) {
     view = (v + 4) % 4;
@@ -315,7 +310,9 @@
     document.getElementById('figma').hidden = view !== 1;
     document.querySelector('main').classList.toggle('figview', view === 1);
     if (view === 1) { buildBoard(); if (B) requestAnimationFrame(fitBoard); }
-    if (view === 2) evShow(evTopic);
+    document.querySelector('main').classList.toggle('evfull', view === 2);
+    document.querySelector('.right').style.visibility = view === 0 ? 'hidden' : '';
+    if (view === 2) evShow();
     document.getElementById('phone').hidden = view === 1;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.view === view));
   }
@@ -324,19 +321,18 @@
     if (['1', '2', '3', '4'].includes(e.key)) show(+e.key - 1);
     else if (e.key === 'ArrowRight' || e.key === 'PageDown') show(view + 1);
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(view - 1);
-    else if (view === 2 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); evShow((evTopic + (e.key === 'ArrowDown' ? 1 : TOPICS.length - 1)) % TOPICS.length); }
   });
 
   let lang = 'en';
   // The whole page follows EN/PT, not only the app in the phone
-  const T = {"en": {"nav0": "1 · Pitch", "nav1": "2 · Prototype", "nav2": "3 · Evaluation", "nav3": "4 · What we learned", "p_h": "Migraines leave no record.<br><span>We fix that.</span>", "p_who_t": "Who", "p_who": "Over a billion people live with migraine, about 1 in 7.", "p_prob_t": "Problem", "p_prob": "Few keep a record of their attacks, so patterns stay in memory and doctor visits start from guesswork.", "p_what_t": "What", "p_what": "Two taps during the attack. A quick, tap-only check-in when it passes. A doctor summary drafted by AI.", "p_how_t": "How", "p_how": "Any phone browser, nothing to install. Sleep and weather fill themselves in. Entries never leave the phone.", "p_proof_t": "Proof", "p_proof": "Tested with 10 people: <b>7 in 10</b> feel more in control, <b>8 in 10</b> would show the summary to their doctor.", "p_next_t": "Heard", "p_next": "5 of 7 wanted to log <i>during</i> the attack. Now they can: two taps, the rest when it ends.", "f_eb": "High-fidelity prototype", "f_h": "Designed in Figma.<br><span>Then made real.</span>", "f_s_t": "Screens", "f_s": "<b>38 screens</b>: 19 in light mode, the same 19 in night mode.", "f_c_t": "Components", "f_c": "6 component sets with <b>variants</b>: chip on/off, “Started” (5), “Still ongoing”, intensity 1–10, period selector, note field.", "f_l_t": "Layout", "f_l": "Built with <b>auto layout</b>, so cards grow with their content.", "f_t_t": "Theme", "f_a_t": "Access", "f_a": "Night mode, <b>tap-only</b>, large targets, AA contrast, screen-reader labels.", "f_t": "One set of colour <b>variables</b> with Light and Night modes.", "f_f_t": "Flows", "f_f": "Interactive flows with <b>transitions</b>: logging a migraine and ending one in progress, in both modes.", "f_w_t": "Why more", "f_w": "In Figma, History and the summary are fixed screens. We wanted people to see <i>their own</i> entries, so we deployed it as a web app.", "f_open": "Open in Figma ↗", "f_fit": "Fit", "f_hint": "Drag to move · scroll or +/− to zoom", "e_eb": "Evaluation", "e_h": "What is it like to use it?<br><span>Not a usability test.</span>", "e_m_t": "Method", "e_m": "A short demo, then use on their own phone, logging at least one migraine. Then an anonymous form: 3 statements, UEQ-S and open questions.", "e_w_t": "Who", "e_w": "<b>10 people</b> with migraine, 24 Nov – 11 Dec 2026.", "e_c_t": "Control", "e_c": "<b>7 in 10</b> feel more in control of their migraines.", "e_l_t": "Looking back", "e_l": "<b>4 in 10</b> say History worries them; 5 say it does not.", "e_t_t": "Trust", "e_t": "<b>8 in 10</b> would show the summary to their doctor.", "e_u_t": "UEQ-S", "e_u": "<b>+1.04</b> overall, but split: five people at <b>+2.8</b>, five at <b>−0.7</b>.", "e_tip": "Click a topic, or use ↑ ↓.", "e_v_t": "Testimony", "e_v": "“Seeing it clearly forces me to take my migraines more seriously.” <small>E5, translated</small>", "l_eb": "What we learned", "l_h": "Three takeaways<br><span>from what we heard.</span>", "l_1": "<b>People want to log during the attack.</b> 5 of 7 said so; we had assumed the opposite.", "l_2": "<b>Very easy for half, too wordy for the other half.</b> “Less text”, “simpler”.", "l_3": "<b>Looking back brings awareness, and some worry.</b> The summary is trusted; AI changing it, less so.", "r_h": "Try it on your phone", "r_n": "Runs in the browser. Nothing to install.<br>Your entries stay on your phone.", "foot": "<b>Rui Pó</b> · <b>Inês Alves</b> · Group 21 · User Experience, Faculdade de Ciências da Universidade de Lisboa · December 2026", "t_reload": "Reload app", "t_full": "Full screen"}, "pt": {"nav0": "1 · Pitch", "nav1": "2 · Protótipo", "nav2": "3 · Avaliação", "nav3": "4 · O que aprendemos", "p_h": "As enxaquecas não deixam registo.<br><span>Nós resolvemos isso.</span>", "p_who_t": "Quem", "p_who": "Mais de mil milhões de pessoas vivem com enxaqueca, cerca de 1 em cada 7.", "p_prob_t": "Problema", "p_prob": "Poucas registam as crises, por isso os padrões ficam só na memória e as consultas começam por suposições.", "p_what_t": "O quê", "p_what": "Dois toques durante a crise. Um registo rápido, só com toques, quando passar. Um resumo para o médico redigido por IA.", "p_how_t": "Como", "p_how": "Em qualquer browser do telemóvel, sem instalar nada. O sono e o tempo preenchem-se sozinhos. Os registos nunca saem do telemóvel.", "p_proof_t": "Prova", "p_proof": "Testada com 10 pessoas: <b>7 em 10</b> sentem mais controlo, <b>8 em 10</b> mostrariam o resumo ao médico.", "p_next_t": "Ouvimos", "p_next": "5 em 7 queriam registar <i>durante</i> a crise. Agora já podem: dois toques, o resto quando acabar.", "f_eb": "Protótipo de alta fidelidade", "f_h": "Desenhado no Figma.<br><span>Depois tornado real.</span>", "f_s_t": "Ecrãs", "f_s": "<b>38 ecrãs</b>: 19 no modo claro e os mesmos 19 no modo noturno.", "f_c_t": "Componentes", "f_c": "6 conjuntos de componentes com <b>variantes</b>: chip ligado/desligado, “Começou” (5), “Ainda continua”, intensidade 1–10, seletor de período, campo de nota.", "f_l_t": "Layout", "f_l": "Feito com <b>auto layout</b>, por isso os cartões crescem com o conteúdo.", "f_t_t": "Tema", "f_a_t": "Acessível", "f_a": "Modo noturno, <b>só toques</b>, alvos grandes, contraste AA, leitores de ecrã.", "f_t": "Um conjunto de <b>variáveis</b> de cor com os modos claro e noturno.", "f_f_t": "Fluxos", "f_f": "Fluxos interativos com <b>transições</b>: registar uma enxaqueca e terminar uma em curso, nos dois modos.", "f_w_t": "Porquê mais", "f_w": "No Figma, o Histórico e o resumo são ecrãs fixos. Queríamos que as pessoas vissem <i>os seus próprios</i> registos, por isso publicámos uma web app.", "f_open": "Abrir no Figma ↗", "f_fit": "Ajustar", "f_hint": "Arraste para mover · role ou +/− para ampliar", "e_eb": "Avaliação", "e_h": "Como é usá-la?<br><span>Não é um teste de usabilidade.</span>", "e_m_t": "Método", "e_m": "Uma demonstração curta e depois uso no próprio telemóvel, registando pelo menos uma enxaqueca. A seguir, um questionário anónimo: 3 afirmações, UEQ-S e perguntas abertas.", "e_w_t": "Quem", "e_w": "<b>10 pessoas</b> com enxaqueca, de 24 nov. a 11 dez. 2026.", "e_c_t": "Controlo", "e_c": "<b>7 em 10</b> sentem mais controlo sobre as enxaquecas.", "e_l_t": "Olhar para trás", "e_l": "<b>4 em 10</b> dizem que o Histórico as preocupa; 5 dizem que não.", "e_t_t": "Confiança", "e_t": "<b>8 em 10</b> mostrariam o resumo ao médico.", "e_u_t": "UEQ-S", "e_u": "<b>+1,04</b> no global, mas dividido: cinco pessoas a <b>+2,8</b>, cinco a <b>−0,7</b>.", "e_tip": "Clique num tema, ou use ↑ ↓.", "e_v_t": "Relato", "e_v": "“Ver isto claramente obriga-me a levar as enxaquecas mais a sério.” <small>E5, adaptado</small>", "l_eb": "O que aprendemos", "l_h": "Três conclusões<br><span>do que ouvimos.</span>", "l_1": "<b>As pessoas querem registar durante a crise.</b> 5 em 7 disseram-no; tínhamos assumido o contrário.", "l_2": "<b>Muito fácil para metade, com texto a mais para a outra metade.</b> “Menos texto”, “mais simples”.", "l_3": "<b>Olhar para trás traz consciência, e alguma preocupação.</b> O resumo merece confiança; a IA a alterá-lo, menos.", "r_h": "Experimente no seu telemóvel", "r_n": "Funciona no browser. Não é preciso instalar nada.<br>Os seus registos ficam no seu telemóvel.", "foot": "<b>Rui Pó</b> · <b>Inês Alves</b> · Grupo 21 · Experiência do Utilizador, Faculdade de Ciências da Universidade de Lisboa · dezembro de 2026", "t_reload": "Recarregar app", "t_full": "Ecrã inteiro"}};
+  const T = {"en": {"nav0": "1 · Pitch", "nav1": "2 · Hi-fi prototype", "nav2": "3 · Evaluation", "nav3": "4 · Live demo", "p_h": "Migraines leave no record.<br><span>We fix that.</span>", "p_who_t": "Who", "p_who": "Over a billion people live with migraine, about 1 in 7.", "p_prob_t": "Problem", "p_prob": "Few keep a record of their attacks, so patterns stay in memory and doctor visits start from guesswork.", "p_what_t": "What", "p_what": "Two taps during the attack. A quick, tap-only check-in when it passes. A doctor summary drafted by AI.", "p_how_t": "How", "p_how": "Any phone browser, nothing to install. Sleep and weather fill themselves in. Entries never leave the phone.", "p_proof_t": "Proof", "p_proof": "Tested with 10 people: <b>7 in 10</b> feel more in control, <b>8 in 10</b> would show the summary to their doctor.", "p_next_t": "Heard", "p_next": "5 of 7 wanted to log <i>during</i> the attack. Now they can: two taps, the rest when it ends.", "f_eb": "High-fidelity prototype", "f_h": "Designed in Figma.<br><span>Then made real.</span>", "f_s_t": "Screens", "f_s": "<b>38 screens</b>: 19 in light mode, the same 19 in night mode.", "f_c_t": "Components", "f_c": "6 component sets with <b>variants</b>: chip on/off, “Started” (5), “Still ongoing”, intensity 1–10, period selector, note field.", "f_l_t": "Layout", "f_l": "Built with <b>auto layout</b>, so cards grow with their content.", "f_t_t": "Theme", "f_a_t": "Access", "f_a": "Night mode, <b>tap-only</b>, large targets, AA contrast, screen-reader labels.", "f_t": "One set of colour <b>variables</b> with Light and Night modes.", "f_f_t": "Flows", "f_f": "Interactive flows with <b>transitions</b>: logging a migraine and ending one in progress, in both modes.", "f_w_t": "Why more", "f_w": "In Figma, History and the summary are fixed screens. We wanted people to see <i>their own</i> entries, so we deployed it as a web app.", "f_open": "Open in Figma ↗", "f_fit": "Fit", "f_hint": "Drag to move · scroll or +/− to zoom", "e_eb": "Evaluation", "e_h": "What is it like to use it?<br><span>Not a usability test.</span>", "e_m_t": "Method", "e_m": "A short demo, then use on their own phone, logging at least one migraine. Then an anonymous form: 3 statements, UEQ-S and open questions.", "e_w_t": "Who", "e_w": "<b>10 people</b> with migraine, 24 Nov – 11 Dec 2026.", "e_c_t": "Control", "e_c": "<b>7 in 10</b> feel more in control of their migraines.", "e_l_t": "Looking back", "e_l": "<b>4 in 10</b> say History worries them; 5 say it does not.", "e_t_t": "Trust", "e_t": "<b>8 in 10</b> would show the summary to their doctor.", "e_u_t": "UEQ-S", "e_u": "<b>+1.04</b> overall, but split: five people at <b>+2.8</b>, five at <b>−0.7</b>.", "e_v_t": "Testimony", "e_v": "“Seeing it clearly forces me to take my migraines more seriously.” <small>E5, translated</small>", "l_eb": "What we learned", "l_h": "Three takeaways<br><span>from what we heard.</span>", "l_1": "<b>People want to log during the attack.</b> 5 of 7 said so; we had assumed the opposite.", "l_2": "<b>Very easy for half, too wordy for the other half.</b> “Less text”, “simpler”.", "l_3": "<b>Looking back brings awareness, and some worry.</b> The summary is trusted; AI changing it, less so.", "r_h": "Try it on your phone", "r_n": "Runs in the browser. Nothing to install.<br>Your entries stay on your phone.", "foot": "<b>Rui Pó</b> · <b>Inês Alves</b> · Group 21 · User Experience, Faculdade de Ciências da Universidade de Lisboa · December 2026", "t_reload": "Reload app", "t_full": "Full screen"}, "pt": {"nav0": "1 · Pitch", "nav1": "2 · Protótipo hi-fi", "nav2": "3 · Avaliação", "nav3": "4 · Demonstração ao vivo", "p_h": "As enxaquecas não deixam registo.<br><span>Nós resolvemos isso.</span>", "p_who_t": "Quem", "p_who": "Mais de mil milhões de pessoas vivem com enxaqueca, cerca de 1 em cada 7.", "p_prob_t": "Problema", "p_prob": "Poucas registam as crises, por isso os padrões ficam só na memória e as consultas começam por suposições.", "p_what_t": "O quê", "p_what": "Dois toques durante a crise. Um registo rápido, só com toques, quando passar. Um resumo para o médico redigido por IA.", "p_how_t": "Como", "p_how": "Em qualquer browser do telemóvel, sem instalar nada. O sono e o tempo preenchem-se sozinhos. Os registos nunca saem do telemóvel.", "p_proof_t": "Prova", "p_proof": "Testada com 10 pessoas: <b>7 em 10</b> sentem mais controlo, <b>8 em 10</b> mostrariam o resumo ao médico.", "p_next_t": "Ouvimos", "p_next": "5 em 7 queriam registar <i>durante</i> a crise. Agora já podem: dois toques, o resto quando acabar.", "f_eb": "Protótipo de alta fidelidade", "f_h": "Desenhado no Figma.<br><span>Depois tornado real.</span>", "f_s_t": "Ecrãs", "f_s": "<b>38 ecrãs</b>: 19 no modo claro e os mesmos 19 no modo noturno.", "f_c_t": "Componentes", "f_c": "6 conjuntos de componentes com <b>variantes</b>: chip ligado/desligado, “Começou” (5), “Ainda continua”, intensidade 1–10, seletor de período, campo de nota.", "f_l_t": "Layout", "f_l": "Feito com <b>auto layout</b>, por isso os cartões crescem com o conteúdo.", "f_t_t": "Tema", "f_a_t": "Acessível", "f_a": "Modo noturno, <b>só toques</b>, alvos grandes, contraste AA, leitores de ecrã.", "f_t": "Um conjunto de <b>variáveis</b> de cor com os modos claro e noturno.", "f_f_t": "Fluxos", "f_f": "Fluxos interativos com <b>transições</b>: registar uma enxaqueca e terminar uma em curso, nos dois modos.", "f_w_t": "Porquê mais", "f_w": "No Figma, o Histórico e o resumo são ecrãs fixos. Queríamos que as pessoas vissem <i>os seus próprios</i> registos, por isso publicámos uma web app.", "f_open": "Abrir no Figma ↗", "f_fit": "Ajustar", "f_hint": "Arraste para mover · role ou +/− para ampliar", "e_eb": "Avaliação", "e_h": "Como é usá-la?<br><span>Não é um teste de usabilidade.</span>", "e_m_t": "Método", "e_m": "Uma demonstração curta e depois uso no próprio telemóvel, registando pelo menos uma enxaqueca. A seguir, um questionário anónimo: 3 afirmações, UEQ-S e perguntas abertas.", "e_w_t": "Quem", "e_w": "<b>10 pessoas</b> com enxaqueca, de 24 nov. a 11 dez. 2026.", "e_c_t": "Controlo", "e_c": "<b>7 em 10</b> sentem mais controlo sobre as enxaquecas.", "e_l_t": "Olhar para trás", "e_l": "<b>4 em 10</b> dizem que o Histórico as preocupa; 5 dizem que não.", "e_t_t": "Confiança", "e_t": "<b>8 em 10</b> mostrariam o resumo ao médico.", "e_u_t": "UEQ-S", "e_u": "<b>+1,04</b> no global, mas dividido: cinco pessoas a <b>+2,8</b>, cinco a <b>−0,7</b>.", "e_v_t": "Relato", "e_v": "“Ver isto claramente obriga-me a levar as enxaquecas mais a sério.” <small>E5, adaptado</small>", "l_eb": "O que aprendemos", "l_h": "Três conclusões<br><span>do que ouvimos.</span>", "l_1": "<b>As pessoas querem registar durante a crise.</b> 5 em 7 disseram-no; tínhamos assumido o contrário.", "l_2": "<b>Muito fácil para metade, com texto a mais para a outra metade.</b> “Menos texto”, “mais simples”.", "l_3": "<b>Olhar para trás traz consciência, e alguma preocupação.</b> O resumo merece confiança; a IA a alterá-lo, menos.", "r_h": "Experimente no seu telemóvel", "r_n": "Funciona no browser. Não é preciso instalar nada.<br>Os seus registos ficam no seu telemóvel.", "foot": "<b>Rui Pó</b> · <b>Inês Alves</b> · Grupo 21 · Experiência do Utilizador, Faculdade de Ciências da Universidade de Lisboa · dezembro de 2026", "t_reload": "Recarregar app", "t_full": "Ecrã inteiro"}};
   function applyLang() {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-k]').forEach(el => { const v = T[lang][el.dataset.k]; if (v !== undefined) el.innerHTML = v; });
   }
   const mark = () => document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   mark();
-  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; app.src = '/?lang=' + lang + '&r=' + Date.now(); mark(); applyLang(); if (view === 2) evShow(evTopic); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; app.src = '/?lang=' + lang + '&r=' + Date.now(); mark(); applyLang(); if (view === 2) evShow(); });
   document.getElementById('reload').onclick = () => app.contentWindow.location.reload();
   document.getElementById('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 </script>
