@@ -56,39 +56,32 @@
   main.figview .left{min-width:0;max-width:31vw}
   main.figview .right{display:none}
   main.figview .figma{width:100%;height:84vh}
-  /* view 3: each topic on the left opens a chart on the right (no phone, no QR) */
-  main.evview{grid-template-columns:minmax(0,31vw) minmax(0,1fr);gap:2.5vw}
-  main.evview .left{min-width:0;max-width:31vw}
-  main.evview .right,main.evview .phone{display:none}
-  #v2 dt{cursor:pointer;opacity:.55;transition:opacity .2s}
-  #v2 dt.on{opacity:1}
+  /* view 3: the topics are a row of buttons; the chart of the chosen topic appears below them, in the left column */
+  #v2 dl{display:flex;flex-wrap:wrap;gap:.4em}
+  #v2 dt{cursor:pointer;padding:.45em .8em;border-radius:999px;border:1px solid var(--line);opacity:.75;font-size:.68em;transition:opacity .2s,background .2s}
   #v2 dt:hover{opacity:1}
+  #v2 dt.on{opacity:1;background:var(--primary);color:var(--bg);border-color:var(--primary)}
   #v2 dd{display:none}
-  #v2 dd.on{display:block;color:var(--ink)}
-  #v2 dl{grid-template-columns:1fr;row-gap:.45em}
-  #v2 dt{font-size:.95em;padding:.35em .6em;border-radius:8px;border:1px solid transparent}
-  #v2 dt.on{border-color:var(--line);background:#16272A}
-  #v2 .tip{color:var(--muted);font-size:clamp(11px,.85vw,15px);margin-top:1.2em}
-  .evchart{width:100%;height:84vh;border-radius:18px;background:#132022;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 2vw;box-sizing:border-box}
-  .evchart[hidden]{display:none}
-  .evchart h2{margin:0 0 .2em;font-size:clamp(20px,2.1vw,40px);letter-spacing:-.4px}
-  .evchart .sub{color:var(--muted);font-size:clamp(12px,1.05vw,19px);margin:0 0 2vh;text-align:center;max-width:44vw}
-  .evchart .pies{display:flex;gap:1vw;align-items:flex-start;justify-content:center;width:100%}
+  #v2 .tip{color:var(--muted);font-size:clamp(10px,.75vw,13px);margin:.6em 0 0}
+  .evchart{margin-top:1.4vh;min-height:44vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .evchart h2{margin:0 0 .2em;font-size:clamp(16px,1.5vw,28px);letter-spacing:-.3px;text-align:center}
+  .evchart .sub{color:var(--muted);font-size:clamp(11px,.9vw,16px);margin:0 0 1vh;text-align:center}
+  .evchart .pies{display:flex;gap:2.2vw;align-items:flex-start;justify-content:center;width:100%}
   .evchart figure{margin:0;text-align:center;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
-  .evchart figcaption{color:var(--muted);font-size:clamp(12px,1vw,18px);margin-top:.4em}
-  .evchart svg{display:block;overflow:visible;width:100%;max-height:56vh}
+  .evchart figcaption{color:var(--muted);font-size:clamp(11px,.85vw,15px);margin-top:.2em}
+  .evchart svg{display:block;overflow:visible;width:100%;max-height:36vh}
   .evchart .seg{transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
-  .evchart .lab{fill:var(--ink);font-size:16px}
-  .evchart .labn{font-weight:800;font-size:22px}
-  .evchart .ctr{fill:var(--ink);font-weight:800;font-size:44px}
-  .evchart .ctrs{fill:var(--muted);font-size:14px}
-  .evchart blockquote{margin:0;max-width:40vw;font-size:clamp(22px,2.4vw,44px);line-height:1.25;text-align:center}
-  .evchart blockquote small{display:block;margin-top:1em;color:var(--muted);font-size:.45em}
-  .evchart .steps{display:flex;gap:1.5vw;align-items:stretch}
-  .evchart .step{flex:1;background:#18292B;border:1px solid var(--line);border-radius:14px;padding:2.2vh 1.2vw;text-align:center;min-width:11vw}
-  .evchart .step b{display:block;font-size:clamp(28px,3vw,54px);color:var(--primary)}
-  .evchart .step span{color:var(--ink);font-size:clamp(13px,1.1vw,20px)}
-  .evchart .arrow{align-self:center;color:var(--muted);font-size:clamp(20px,2vw,36px)}
+  .evchart .lab{fill:var(--ink);font-size:19px}
+  .evchart .labn{font-weight:800;font-size:26px}
+  .evchart .ctr{fill:var(--ink);font-weight:800;font-size:48px}
+  .evchart .ctrs{fill:var(--muted);font-size:16px}
+  .evchart blockquote{margin:0;font-size:clamp(18px,1.8vw,34px);line-height:1.3;text-align:center}
+  .evchart blockquote small{display:block;margin-top:.8em;color:var(--muted);font-size:.5em}
+  .evchart .steps{display:flex;gap:.6vw;align-items:stretch;width:100%}
+  .evchart .step{flex:1;background:#16272A;border:1px solid var(--line);border-radius:12px;padding:1.6vh .7vw;text-align:center}
+  .evchart .step b{display:block;font-size:clamp(22px,2.2vw,40px);color:var(--primary)}
+  .evchart .step span{color:var(--ink);font-size:clamp(11px,.9vw,16px)}
+  .evchart .arrow{align-self:center;color:var(--muted)}
   .phone{position:relative;border-radius:46px;padding:12px;background:#000;box-shadow:0 0 0 2px #333,0 30px 80px rgba(0,0,0,.6)}
   .screen{border-radius:34px;overflow:hidden;background:#fff;position:relative}
   iframe{border:0;width:390px;height:844px;transform-origin:0 0;display:block}
@@ -131,6 +124,7 @@
     <dl>
       <dt data-k="e_m_t">Method</dt><dd data-k="e_m">A short demo, then use on their own phone, logging at least one migraine. Then an anonymous form: 3 statements, UEQ-S and open questions.</dd><dt data-k="e_w_t">Who</dt><dd data-k="e_w"><b>10 people</b> with migraine, 24 Nov – 11 Dec 2026.</dd><dt data-k="e_c_t">Control</dt><dd data-k="e_c"><b>7 in 10</b> feel more in control of their migraines.</dd><dt data-k="e_l_t">Looking back</dt><dd data-k="e_l"><b>4 in 10</b> say History worries them; 5 say it does not.</dd><dt data-k="e_t_t">Trust</dt><dd data-k="e_t"><b>8 in 10</b> would show the summary to their doctor.</dd><dt data-k="e_u_t">UEQ-S</dt><dd data-k="e_u"><b>+1.04</b> overall, but split: five people at <b>+2.8</b>, five at <b>−0.7</b>.</dd><dt data-k="e_v_t">Voice</dt><dd data-k="e_v" class="quote">“Seeing it clearly forces me to take my migraines more seriously.” <small>E5, translated</small></dd>
     </dl>
+    <div class="evchart" id="evchart" aria-live="polite"></div>
     <p class="tip" data-k="e_tip">Click a topic, or use ↑ ↓.</p>
     </div>
     <div class="view" id="v3" hidden>
@@ -144,7 +138,6 @@
     </div>
   </section>
   <div class="figma" id="figma" hidden><div class="board" id="board"><div class="world" id="world"></div></div><div class="zoombar"><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" data-k="f_fit">Fit</button><button data-z="in" aria-label="Zoom in">+</button></div><div class="boardhint" data-k="f_hint">Drag to move · scroll or +/− to zoom</div></div>
-  <div class="evchart" id="evchart" hidden aria-live="polite"></div>
   <div class="phone" id="phone"><div class="screen" id="screen">
     <iframe id="app" title="Migraine Compass app" src="/?lang=en"></iframe>
   </div></div>
@@ -256,9 +249,9 @@
   const TOPICS = ['m', 'w', 'c', 'l', 't', 'u', 'v'];
   let evTopic = 0;
   const NS2 = 'http://www.w3.org/2000/svg';
-  function donut(parts, center, small, size = 420) {
+  function donut(parts, center, small, size = 420, pad = 170) {
     const total = parts.reduce((a, p) => a + p.n, 0), R = size * .3, W = size * .13, cx = size / 2, cy = size / 2, L = 2 * Math.PI * R, gap = 3;
-    const svg = document.createElementNS(NS2, 'svg'); svg.setAttribute('viewBox', `${-170} ${-10} ${size + 340} ${size + 20}`); 
+    const svg = document.createElementNS(NS2, 'svg'); svg.setAttribute('viewBox', `${-pad} ${-10} ${size + 2 * pad} ${size + 20}`); 
     const mk = (t, a) => { const e = document.createElementNS(NS2, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
     let acc = 0;
     parts.forEach(p => {
@@ -294,8 +287,8 @@
         const d = document.createElement('div'); d.className = 'step'; d.innerHTML = `<b>${j + 1}</b><span></span>`; d.querySelector('span').textContent = t; st.appendChild(d); });
       pies.appendChild(st);
     } else if (k === 'w') {
-      fig(donut([{ n: 7, l: x.f1, c: C.a }, { n: 1, l: x.f3, c: C.s }, { n: 2, l: x.f2, c: C.d }], '10', x.people, 320), x.often);
-      fig(donut([{ n: 5, l: x.y1, c: C.a }, { n: 3, l: x.y2, c: C.s }, { n: 2, l: x.y3, c: C.d }], '10', x.people, 320), x.long);
+      fig(donut([{ n: 7, l: x.f1, c: C.a }, { n: 1, l: x.f3, c: C.s }, { n: 2, l: x.f2, c: C.d }], '10', x.people, 320, 120), x.often);
+      fig(donut([{ n: 5, l: x.y1, c: C.a }, { n: 3, l: x.y2, c: C.s }, { n: 2, l: x.y3, c: C.d }], '10', x.people, 320, 120), x.long);
     } else if (k === 'c') fig(donut([{ n: 1, l: x.sa, c: C.s }, { n: 6, l: x.ag, c: C.a }, { n: 2, l: x.ne, c: C.n }, { n: 1, l: x.di, c: C.x }], '7', x.of10));
     else if (k === 'l') fig(donut([{ n: 5, l: x.nw, c: C.a }, { n: 1, l: x.ne, c: C.n }, { n: 4, l: x.wo, c: C.x }], '4', x.of10));
     else if (k === 't') fig(donut([{ n: 5, l: x.sa, c: C.s }, { n: 3, l: x.ag, c: C.a }, { n: 2, l: x.di, c: C.x }], '8', x.of10));
@@ -311,8 +304,6 @@
     document.getElementById('figma').hidden = view !== 1;
     document.querySelector('main').classList.toggle('figview', view === 1);
     if (view === 1) { buildBoard(); if (B) requestAnimationFrame(fitBoard); }
-    document.querySelector('main').classList.toggle('evview', view === 2);
-    document.getElementById('evchart').hidden = view !== 2;
     if (view === 2) evShow(evTopic);
     document.getElementById('phone').hidden = view === 1;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.view === view));
