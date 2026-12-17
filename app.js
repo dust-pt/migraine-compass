@@ -250,8 +250,7 @@ function monthDetail(key) {
 const ownCount = () => read('mc.logs', []).filter(l => !l.demo && l.ongoing !== 'Yes').length;
 const hasOwnLog = () => ownCount() > 0;
 // The form is asked twice: after the 1st migraine of one's own and again after the 3rd (sample data does not count).
-// Round 1 also shows with no entries (e.g. after "Delete all", for demos), with a note that it is more useful after a first log.
-const inviteRound = () => { const st = settings(); if (st.invite !== 'done') return 1; if (ownCount() >= 3 && st.invite2 !== 'done') return 2; return 0; };
+const inviteRound = () => { const st = settings(), n = ownCount(); if (n === 0) return 0; if (st.invite !== 'done') return 1; if (ownCount() >= 3 && st.invite2 !== 'done') return 2; return 0; };
 const showInvite = () => !read('mc.logs', []).some(l => l.ongoing === 'Yes') && inviteRound() > 0;
 const markAnswered = () => saveSettings(ownCount() >= 3 ? { invite: 'done', invite2: 'done' } : { invite: 'done' });
 // Share the app: the phone's own share sheet when there is one, otherwise a few direct links
@@ -307,7 +306,6 @@ const screens = {
 `}
       ${showInvite() ? `<div class="card invite"><p class="label">${L('Help us improve the app')}</p>
         <p style="margin-bottom:10px">${inviteRound() === 2 ? L('You have now logged 3 migraines. Would you answer the form once more? Answers after more use help us a lot.') : L('Would you answer a short form about the app? It takes about 5 minutes and is anonymous.')}</p>
-        ${hasOwnLog() ? '' : `<p class="note" style="margin:-4px 0 10px">${L('Even better after you log a migraine of your own.')}</p>`}
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the form')}</a>
         <p class="note" style="margin:10px 0 0">${L('This card disappears after you send the form.')} <button class="textlink small" style="margin:0" data-a="inviteDone">${L('I already answered')}</button></p></div>` : ''}
       ${last ? `<div class="card lastcard${S.lastOpen ? ' open' : ''}"><button class="lasthead" data-a="lastToggle" aria-expanded="${!!S.lastOpen}">
