@@ -316,8 +316,8 @@
     document.querySelector('main').classList.toggle('figview', view === 1);
     if (view === 1) { buildBoard(); if (B) requestAnimationFrame(fitBoard); }
     document.querySelector('main').classList.toggle('evfull', view === 2);
-    // no QR code in any view for now: views 1 and 4 show the text and the phone, centred in the space right of the text
-    document.querySelector('main').classList.toggle('pitch', view === 0 || view === 3);
+    // the QR code is shown only in view 4 (live demo); view 1 shows the text and the phone, centred in the space right of the text
+    document.querySelector('main').classList.toggle('pitch', view === 0);
     if (view === 2) evShow();
     document.getElementById('phone').hidden = view === 1;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.view === view));
