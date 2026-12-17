@@ -30,7 +30,12 @@ const EVAL_BASE = LANG === 'pt'
 (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('inquerito') === 'feito') {
-    try { const s = JSON.parse(localStorage.getItem('mc.settings') || '{}'); s.invite = 'done'; localStorage.setItem('mc.settings', JSON.stringify(s)); } catch {}
+    try {
+      const s = JSON.parse(localStorage.getItem('mc.settings') || '{}');
+      const own = JSON.parse(localStorage.getItem('mc.logs') || '[]').filter(l => !l.demo).length;
+      s.invite = 'done'; if (own >= 3) s.invite2 = 'done'; // answered after the 3rd migraine: both rounds are covered
+      localStorage.setItem('mc.settings', JSON.stringify(s));
+    } catch {}
     history.replaceState(null, '', location.pathname);
   }
   const q = params.get('t');
@@ -239,12 +244,15 @@ function monthDetail(key) {
     ${rows || `<p class="muted">${L('No migraines logged this month.')}</p>`}`;
 }
 
-// Invite people to the evaluation form once they have logged 3 migraines of their own (sample data does not count)
 // The evaluation form card stays on Home until the form is sent: the form's confirmation page links back with ?inquerito=feito
 // The evaluation form only makes sense after the person has logged at least one migraine of their own (sample data does not count).
-const hasOwnLog = () => read('mc.logs', []).some(l => !l.demo);
-// The card also shows with no entries (e.g. after "Delete all"), with a note that the form is more useful after a first log.
-const showInvite = () => settings().invite !== 'done';
+const ownCount = () => read('mc.logs', []).filter(l => !l.demo).length;
+const hasOwnLog = () => ownCount() > 0;
+// The form is asked twice: after the 1st migraine of one's own and again after the 3rd (sample data does not count).
+// Round 1 also shows with no entries (e.g. after "Delete all", for demos), with a note that it is more useful after a first log.
+const inviteRound = () => { const st = settings(); if (st.invite !== 'done') return 1; if (ownCount() >= 3 && st.invite2 !== 'done') return 2; return 0; };
+const showInvite = () => inviteRound() > 0;
+const markAnswered = () => saveSettings(ownCount() >= 3 ? { invite: 'done', invite2: 'done' } : { invite: 'done' });
 // Share the app: the phone's own share sheet when there is one, otherwise a few direct links
 const shareText = () => L('I use Migraine Compass to log my migraines. Try it:');
 function shareSheet() {
@@ -297,7 +305,7 @@ const screens = {
       ${all.some(l => l.ongoing === 'Yes') ? '' /* one migraine at a time: a new one can be logged once this one has ended */ : `<button class="hero" data-a="start"><b>${L('Log a migraine')}</b><span>${L('Still going on? Just tap when it started. The rest, when it ends.')}</span><small class="privacy">${L('Your entries are not saved in the cloud.')}</small><i>${L('Start ›')}</i></button>
 `}
       ${showInvite() ? `<div class="card invite"><p class="label">${L('Help us improve the app')}</p>
-        <p style="margin-bottom:10px">${L('Would you answer a short form about the app? It takes about 5 minutes and is anonymous.')}</p>
+        <p style="margin-bottom:10px">${inviteRound() === 2 ? L('You have now logged 3 migraines. Would you answer the form once more? Answers after more use help us a lot.') : L('Would you answer a short form about the app? It takes about 5 minutes and is anonymous.')}</p>
         ${hasOwnLog() ? '' : `<p class="note" style="margin:-4px 0 10px">${L('Even better after you log a migraine of your own.')}</p>`}
         <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${evalForm()}" target="_blank" rel="noopener">${L('Answer the form')}</a>
         <p class="note" style="margin:10px 0 0">${L('This card disappears after you send the form.')} <button class="textlink small" style="margin:0" data-a="inviteDone">${L('I already answered')}</button></p></div>` : ''}
@@ -685,7 +693,7 @@ document.addEventListener('click', e => {
     st.custom[g].push(t); st.extras[g].push(t);
     saveSettings({ extras: st.extras, custom: st.custom }); toast(TX.added(L(SECTION[g]))); return render();
   }
-  if (a === 'inviteDone') { if (confirm(L('Did you send the form? The card will disappear.'))) { saveSettings({ invite: 'done' }); render(); } return; }
+  if (a === 'inviteDone') { if (confirm(L('Did you send the form? The card will disappear.'))) { markAnswered(); render(); } return; }
   if (a === 'dur') { D.durValue = Math.max(1, Math.min(999, (+D.durValue || 1) + +v)); return render(); }
   if (a === 'theme') { write('mc.settings', Object.assign(settings(), { theme: v })); applyTheme(); return render(); }
   if (a === 'ai') { if (S.sum && !S.sum.loading) draftWithAI(stats(logs())); return; }
@@ -698,7 +706,7 @@ document.addEventListener('click', e => {
   }
   if (a === 'lang') { try { localStorage.setItem('mc.lang', v); } catch { /* ignore */ } try { sessionStorage.setItem('mc.reopen', 'settings'); } catch { /* ignore */ } location.reload(); return; }
   if (a === 'demo') { const rest = read('mc.logs', []).filter(l => !l.demo); saveLogs([...rest, ...demoLogs()]); toast(L('Sample data loaded')); return; }
-  if (a === 'clear') { if (confirm(L('Delete all migraine entries on this device?'))) { saveLogs([]); saveSettings({ pcode: null, invite: 'new' }); toast(L('All entries deleted')); render(); } return; }
+  if (a === 'clear') { if (confirm(L('Delete all migraine entries on this device?'))) { saveLogs([]); saveSettings({ pcode: null, invite: 'new', invite2: 'new' }); toast(L('All entries deleted')); render(); } return; }
 });
 document.addEventListener('change', e => {
   if ((e.target.id === 'endDate' || e.target.id === 'endTime') && S.end) {
